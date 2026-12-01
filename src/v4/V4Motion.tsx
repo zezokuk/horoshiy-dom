@@ -21,6 +21,52 @@ export function V4Motion() {
       const { ok, wide } = c.conditions as { ok: boolean; wide: boolean }
       if (!ok) return
 
+      // 0. Деликатная глубина первого экрана при скролле вниз к витрине домов (не меняет кадр 0)
+      const heroSec = document.querySelector<HTMLElement>('.buyer-hero')
+      const heroLandscape = heroSec?.querySelector<HTMLElement>('.buyer-hero__landscape')
+      if (heroSec && heroLandscape) {
+        gsap.fromTo(
+          heroLandscape,
+          { yPercent: 0, scale: 1 },
+          {
+            yPercent: 8.5,
+            scale: 1.03,
+            ease: 'none',
+            scrollTrigger: { trigger: heroSec, start: 'top top', end: 'bottom top', scrub: 0.35 },
+          },
+        )
+      }
+      const heroFoot = heroSec?.querySelector<HTMLElement>('.buyer-hero__foot')
+      if (heroSec && heroFoot) {
+        gsap.fromTo(
+          heroFoot,
+          { y: 0 },
+          {
+            y: -18,
+            ease: 'none',
+            scrollTrigger: { trigger: heroSec, start: '18% top', end: 'bottom top', scrub: 0.35 },
+          },
+        )
+      }
+
+      // 0b. Каскадное появление карточек ипотечных программ на главной
+      const mortCards = gsap.utils.toArray<HTMLElement>('#ipoteka .v4-home-mort__prog')
+      if (mortCards.length) {
+        gsap.fromTo(
+          mortCards,
+          { y: 16, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.52,
+            stagger: 0.055,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,visibility',
+            scrollTrigger: { trigger: '#ipoteka .v4-home-mort__grid', start: 'top 90%', once: true },
+          },
+        )
+      }
+
       // 1. Огромные фоновые слова «Чехов / Aurus» мягко плывут в стороны по прокрутке
       gsap.utils.toArray<HTMLElement>('.v4-ghost').forEach((n, k) => {
         gsap.fromTo(

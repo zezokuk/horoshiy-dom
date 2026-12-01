@@ -195,6 +195,14 @@
 }
 .fh-switch b { color: var(--forest); }
 .fh-switch > div { gap: 6px; }
+.fh .fh-all svg,
+.fh .fh-open svg {
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+@media (hover: hover) {
+  .fh .fh-all:hover svg,
+  .fh .fh-open:hover svg { transform: translateX(3px); }
+}
 .fh-switch button {
   border: 1px solid #9da999;
   border-radius: 50%;
@@ -205,9 +213,10 @@
   color: var(--forest);
   background: #fff;
   cursor: pointer;
-  transition: background .2s, border-color .2s;
+  transition: background .2s, border-color .2s, transform .18s cubic-bezier(.22, 1, .36, 1);
 }
 .fh-switch button:hover { background: #dce2d6; border-color: var(--forest); }
+.fh-switch button:active { transform: scale(.94); }
 
 /* Финальная карточка перехода в полный каталог */
 .fh-more-card {
@@ -310,6 +319,7 @@
   margin-bottom: clamp(16px, 1.8vw, 24px);
 }
 .fh-filters button {
+  position: relative;
   cursor: pointer;
   min-height: 38px;
   padding: 6px 15px;
@@ -318,16 +328,28 @@
   background: #fff;
   color: var(--forest);
   font: 500 13px/1.2 var(--f-ui);
-  transition: background .18s ease, border-color .18s ease, color .18s ease;
+  overflow: hidden;
+  transition: border-color .18s ease, color .18s ease, transform .18s ease;
 }
 .fh-filters button:hover {
   border-color: var(--forest);
 }
+.fh-filters button:active { transform: scale(.975); }
 .fh-filters button.is-on {
-  background: var(--forest);
   border-color: var(--forest);
   color: #fffaf0;
   font-weight: 600;
+}
+.fh-filter-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--forest);
+  z-index: 0;
+}
+.fh-filter-label {
+  position: relative;
+  z-index: 1;
 }
 .fh-views {
   display: inline-flex;
@@ -338,20 +360,70 @@
   background: #e3e6dc;
 }
 .fh-views button {
+  position: relative;
   cursor: pointer;
   border: 0;
   min-height: 30px;
   padding: 4px 12px;
   border-radius: 999px;
   background: transparent;
-  color: var(--forest);
+  color: var(--moss);
   font: 550 12px/1.2 var(--f-ui);
-  transition: background .18s ease, color .18s ease;
+  transition: color .18s ease;
 }
 .fh-views button.is-on {
-  background: #fff;
   color: var(--forest);
+}
+.fh-view-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #fff;
   box-shadow: 0 2px 8px rgba(20, 34, 25, .1);
+  z-index: 0;
+}
+.fh-view-label {
+  position: relative;
+  z-index: 1;
+}
+.fh-photo__img {
+  animation: fh-photo-swap .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes fh-photo-swap {
+  from { opacity: .38; transform: scale(1.022); }
+  to { opacity: 1; transform: scale(1); }
+}
+.fh-slide--filtered {
+  animation: fh-card-in .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes fh-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fh-rail {
+  scrollbar-width: none;
+}
+.fh-rail::-webkit-scrollbar {
+  display: none;
+}
+.fh-progress {
+  margin-top: 14px;
+  height: 2px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(27, 58, 36, .12);
+  overflow: hidden;
+}
+.fh-progress__bar {
+  height: 100%;
+  width: 100%;
+  background: var(--forest);
+  transform-origin: left center;
+  transition: transform .16s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh-photo__img, .fh-slide--filtered { animation: none; }
+  .fh-progress__bar { transition: none; }
 }
 .fh-photo--plan {
   background: #f6f4ec;

@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { goal } from '@/components/Metrika'
+import { SPRINGS } from './motionTokens'
 import './countryLife.css'
 
 type LifeMoment = {
@@ -96,16 +98,22 @@ const MOMENTS: readonly LifeMoment[] = [
 
 export function CountryLifeStory() {
   const secRef = useRef<HTMLElement>(null)
+  const reduced = useReducedMotion()
   const [activeId, setActiveId] = useState<string | null>(null)
   const activeMoment = MOMENTS.find((m) => m.id === activeId) ?? null
 
   useEffect(() => {
     if (!activeId) return
+    const prevOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveId(null)
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.documentElement.style.overflow = prevOverflow
+    }
   }, [activeId])
 
   useEffect(() => {
@@ -227,52 +235,65 @@ export function CountryLifeStory() {
         </div>
       </div>
 
-      {activeMoment && (
-        <div
-          className="cl-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cl-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveId(null)
-          }}
-        >
-          <div className="cl-modal">
-            <button
-              type="button"
-              className="cl-modal__close"
-              aria-label="Закрыть историю"
-              onClick={() => setActiveId(null)}
+      <AnimatePresence>
+        {activeMoment && (
+          <motion.div
+            key={activeMoment.id}
+            className="cl-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cl-modal-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, pointerEvents: 'none' }}
+            transition={reduced ? { duration: 0 } : { duration: 0.18 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveId(null)
+            }}
+          >
+            <motion.div
+              className="cl-modal"
+              initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
+              transition={reduced ? { duration: 0 } : SPRINGS.modal}
             >
-              ✕
-            </button>
-            <div className="cl-modal__media">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeMoment.image} alt={activeMoment.alt} />
-            </div>
-            <div className="cl-modal__body">
-              <p className="cl-modal__eyebrow">{activeMoment.storyEyebrow}</p>
-              <h3 id="cl-modal-title">
-                {activeMoment.storyTitle} <em>{activeMoment.storyEm}</em>
-              </h3>
-              <p className="cl-modal__lead">{activeMoment.storyLead}</p>
-              <p className="cl-modal__fact">{activeMoment.storyFact}</p>
-              <div className="cl-modal__actions">
-                <a
-                  className="v4-pik-btn v4-pik-btn--accent"
-                  href="#doma"
-                  onClick={() => setActiveId(null)}
-                >
-                  <span>{activeMoment.storyCta}</span>
-                </a>
-                <button type="button" className="cl-modal__stay" onClick={() => setActiveId(null)}>
-                  Продолжить просмотр
-                </button>
+              <button
+                type="button"
+                className="cl-modal__close"
+                aria-label="Закрыть историю"
+                onClick={() => setActiveId(null)}
+              >
+                ✕
+              </button>
+              <div className="cl-modal__media">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={activeMoment.image} alt={activeMoment.alt} />
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="cl-modal__body">
+                <p className="cl-modal__eyebrow">{activeMoment.storyEyebrow}</p>
+                <h3 id="cl-modal-title">
+                  {activeMoment.storyTitle} <em>{activeMoment.storyEm}</em>
+                </h3>
+                <p className="cl-modal__lead">{activeMoment.storyLead}</p>
+                <p className="cl-modal__fact">{activeMoment.storyFact}</p>
+                <div className="cl-modal__actions">
+                  <a
+                    className="v4-pik-btn v4-pik-btn--accent"
+                    href="#doma"
+                    onClick={() => setActiveId(null)}
+                  >
+                    <span>{activeMoment.storyCta}</span>
+                  </a>
+                  <button type="button" className="cl-modal__stay" onClick={() => setActiveId(null)}>
+                    Продолжить просмотр
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

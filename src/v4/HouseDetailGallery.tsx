@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { SPRINGS } from './motionTokens'
 
 type Frame = { src: string; caption: string; alt: string; plan?: boolean }
 
@@ -10,6 +12,7 @@ function Arrow({ back = false }: { back?: boolean }) {
 
 export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
   const [index, setIndex] = useState(0)
+  const reduced = useReducedMotion()
   const dialog = useRef<HTMLDialogElement>(null)
   const origin = useRef<{ x: number; y: number } | null>(null)
   const frame = frames[index]
@@ -51,14 +54,28 @@ export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
                 aria-pressed={!frame.plan}
                 onClick={() => setIndex(firstPhotoIdx)}
               >
-                Фото ({frames.filter((f) => !f.plan).length})
+                {!frame.plan && (
+                  <motion.span
+                    layoutId="hd-stage-pill"
+                    className="hd-stage-pill"
+                    transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                  />
+                )}
+                <span className="hd-stage-label">Фото ({frames.filter((f) => !f.plan).length})</span>
               </button>
               <button
                 type="button"
                 aria-pressed={Boolean(frame.plan)}
                 onClick={() => setIndex(planIdx)}
               >
-                Планировка
+                {Boolean(frame.plan) && (
+                  <motion.span
+                    layoutId="hd-stage-pill"
+                    className="hd-stage-pill"
+                    transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                  />
+                )}
+                <span className="hd-stage-label">Планировка</span>
               </button>
             </div>
           )}

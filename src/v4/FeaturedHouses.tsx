@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { formatArea, formatMillions, plural } from '@/lib/format'
+import { SPRINGS } from './motionTokens'
 import './featuredHouses.css'
 
 export type FeaturedHouse = {
@@ -50,7 +52,10 @@ function Arrow({ direction = 'right' }: { direction?: 'left' | 'right' }) {
 export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; count: number }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<{ startX: number; scrollLeft: number; moved: boolean } | null>(null)
+  const reduced = useReducedMotion()
   const [index, setIndex] = useState(0)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [filterTick, setFilterTick] = useState(0)
   const [storeyFilter, setStoreyFilter] = useState<StoreyFilter>('all')
   const [cardViews, setCardViews] = useState<Record<string, CardView>>({})
 
@@ -70,6 +75,8 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
   const syncActive = useCallback(() => {
     const el = trackRef.current
     if (!el) return
+    const maxScroll = el.scrollWidth - el.clientWidth
+    setScrollProgress(maxScroll > 2 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 0)
     const cards = Array.from(el.querySelectorAll<HTMLElement>('.fh-slide'))
     if (!cards.length) return
     const left = el.getBoundingClientRect().left
@@ -87,8 +94,11 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
   }, [syncActive])
 
   const selectFilter = (next: StoreyFilter) => {
+    if (next === storeyFilter) return
     setStoreyFilter(next)
+    setFilterTick((t) => t + 1)
     setIndex(0)
+    setScrollProgress(0)
     if (trackRef.current) trackRef.current.scrollLeft = 0
   }
 
@@ -147,13 +157,21 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
                 aria-pressed={storeyFilter === pill.id}
                 onClick={() => selectFilter(pill.id)}
               >
-                {pill.label}
+                {storeyFilter === pill.id && (
+                  <motion.span
+                    layoutId="fh-storey-active"
+                    className="fh-filter-pill"
+                    transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                  />
+                )}
+                <span className="fh-filter-label">{pill.label}</span>
               </button>
             ))}
           </div>
         )}
 
         {visibleHouses.length > 0 ? (
+          <>
           <div
             ref={trackRef}
             className="fh-rail"
@@ -207,7 +225,11 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
               const hasTabs = Boolean(house.altImage || house.planImage)
 
               return (
-                <article key={house.code} className="fh-spread fh-slide">
+                <article
+                  key={`${house.code}-${filterTick > 0 ? filterTick : 0}`}
+                  className={filterTick > 0 ? 'fh-spread fh-slide fh-slide--filtered' : 'fh-spread fh-slide'}
+                  style={filterTick > 0 ? { animationDelay: `${Math.min(i, 4) * 45}ms` } : undefined}
+                >
                   <a
                     className={isPlan ? 'fh-photo fh-photo--plan' : 'fh-photo'}
                     href={href}
@@ -217,6 +239,8 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
                       <>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                          key={activeImg}
+                          className="fh-photo__img"
                           src={activeImg}
                           alt={isPlan ? 'Планировка: ' + (house.projectName ?? house.title) : house.alt}
                           width="1350"
@@ -238,7 +262,14 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
                             aria-pressed={view === 'facade'}
                             onClick={() => setCardViews((prev) => ({ ...prev, [house.code]: 'facade' }))}
                           >
-                            Фасад
+                            {view === 'facade' && (
+                              <motion.span
+                                layoutId={`fh-view-pill-${house.code}`}
+                                className="fh-view-pill"
+                                transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                              />
+                            )}
+                            <span className="fh-view-label">Фасад</span>
                           </button>
                           {house.altImage && (
                             <button
@@ -247,7 +278,14 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
                               aria-pressed={view === 'alt'}
                               onClick={() => setCardViews((prev) => ({ ...prev, [house.code]: 'alt' }))}
                             >
-                              Вид
+                              {view === 'alt' && (
+                                <motion.span
+                                  layoutId={`fh-view-pill-${house.code}`}
+                                  className="fh-view-pill"
+                                  transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                                />
+                              )}
+                              <span className="fh-view-label">Вид</span>
                             </button>
                           )}
                           {house.planImage && (
@@ -257,7 +295,14 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
                               aria-pressed={view === 'plan'}
                               onClick={() => setCardViews((prev) => ({ ...prev, [house.code]: 'plan' }))}
                             >
-                              План
+                              {view === 'plan' && (
+                                <motion.span
+                                  layoutId={`fh-view-pill-${house.code}`}
+                                  className="fh-view-pill"
+                                  transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                                />
+                              )}
+                              <span className="fh-view-label">План</span>
                             </button>
                           )}
                         </div>
@@ -324,6 +369,15 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
               </span>
             </a>
           </div>
+          {visibleHouses.length > 1 && (
+            <div className="fh-progress" aria-hidden="true">
+              <div
+                className="fh-progress__bar"
+                style={{ transform: `scaleX(${Math.max(0.12, Math.min(1, 0.16 + scrollProgress * 0.84))})` }}
+              />
+            </div>
+          )}
+        </>
         ) : (
           <p>
             Уточните наличие домов в отделе продаж. <a href="#evf-form">Связаться</a>

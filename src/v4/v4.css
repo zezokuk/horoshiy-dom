@@ -1166,3 +1166,56 @@ html:has(.v4) .cookie .btn:hover { background: #225436 }
 .v4 .v4-legal h1 { margin: 14px 0 32px; font: 500 clamp(36px, 5vw, 66px)/1.04 var(--f-emo); text-wrap: balance; letter-spacing: -.025em }
 .v4 .v4-legal h2 { margin: 1em 0 .36em; font: 500 clamp(26px, 3vw, 36px)/1.1 var(--f-emo) }
 .v4 .v4-legal p { margin-block: 1em; color: var(--ink); font: 400 16px/1.65 var(--f-ui) }
+
+/* v6-motion · studio motion polish & tactile micro-interactions */
+.v4 {
+  --v4-ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --v4-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.v4 :is(h1, h2, h3) { text-wrap: balance }
+.v4 :is(.v3-lead, .fh-sub, .cl-story__lead, .v4-home-mort__intro) { text-wrap: pretty }
+.v4 #doma.fh {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 -18px 44px rgba(10, 18, 14, 0.09);
+}
+.v4 .v4-pik-btn,
+.v4 .v4-bar__btn,
+.v4 .buyer-hero__action,
+.v4 .v4-mort__preset,
+.v4 .v4-mort__cta {
+  transition-property: transform, background-color, border-color, box-shadow, color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--v4-ease-silk);
+}
+.v4 .v4-pik-btn:active,
+.v4 .v4-bar__btn:active,
+.v4 .buyer-hero__action:active,
+.v4 .v4-mort__preset:active,
+.v4 .v4-mort__cta:active {
+  transform: scale(0.975);
+}
+.v4 .buyer-hero__action span {
+  display: inline-block;
+  transition: transform 220ms var(--v4-ease-silk);
+}
+@media (hover: hover) {
+  .v4 .buyer-hero__action:hover span { transform: translateY(3px) }
+}
+.v4 .v4-mort__pay,
+.v4 .v4-mort__out dd {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4 .v4-pik-btn,
+  .v4 .v4-bar__btn,
+  .v4 .buyer-hero__action,
+  .v4 .v4-mort__preset,
+  .v4 .v4-mort__cta,
+  .v4 .buyer-hero__action span {
+    transition: none;
+    transform: none;
+  }
+}

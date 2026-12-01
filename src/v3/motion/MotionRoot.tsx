@@ -172,21 +172,25 @@ export function MotionRoot({ children, smooth = true }: { children: ReactNode; s
       })
     }, el)
 
-    // 5. «Строки поднимаются» — надёжная анимация появления заголовков без ломких масок SplitText
+    // 5. «Строки поднимаются» — надёжная анимация появления заголовков после загрузки шрифтов
     let linesCtx: gsap.Context | null = null
     const armLines = () => {
       if (dead || reduced) return
       linesCtx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>('[data-move="lines"]').forEach((node) => {
+        const seen = new Set<HTMLElement>()
+        gsap.utils.toArray<HTMLElement>('[data-move="lines"], .v4-head h2, .cl-story__h2, .fh-head h2').forEach((node) => {
+          if (seen.has(node) || node.closest('.buyer-hero')) return
+          seen.add(node)
           gsap.fromTo(
             node,
-            { opacity: 0, y: 14 },
+            { autoAlpha: 0, y: 18 },
             {
-              opacity: 1,
+              autoAlpha: 1,
               y: 0,
-              duration: 0.58,
-              ease: 'power3.out',
-              scrollTrigger: { trigger: node, start: 'top 90%', once: true },
+              duration: 0.66,
+              ease: 'expo.out',
+              clearProps: 'transform,opacity,visibility',
+              scrollTrigger: { trigger: node, start: 'top 91%', once: true },
             },
           )
         })

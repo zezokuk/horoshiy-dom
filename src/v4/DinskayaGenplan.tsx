@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { goal } from '@/components/Metrika'
 import { annuity, formatArea, formatMillions, plural } from '@/lib/format'
 import type { HouseView } from '@/lib/view'
 import planData from '@/v4/dinskaya-plan.json'
+import { SPRINGS } from './motionTokens'
 import './dinskayaGenplan.css'
 
 type RawPlot = {
@@ -67,6 +69,7 @@ export function DinskayaGenplan({
   const [layer, setLayer] = useState<'aerial' | 'scheme'>('aerial')
   const [showList, setShowList] = useState<boolean>(false)
   const [showInfra, setShowInfra] = useState<boolean>(false)
+  const reduced = useReducedMotion()
   const infraButton = useRef<HTMLButtonElement>(null)
   const [zoomScale, setZoomScale] = useState<number>(1)
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
@@ -286,37 +289,47 @@ export function DinskayaGenplan({
           )}
         </div>
 
-        {showList && (
-          <aside className="np-gp__list-drawer" aria-label="Список свободных участков в Динской">
-            <div className="np-gp__list-head">
-              <div>
-                <b>Свободные дома</b>
-                <span>{counts.free} {plural(counts.free, 'участок', 'участка', 'участков')} в продаже</span>
+        <AnimatePresence>
+          {showList && (
+            <motion.aside
+              key="list"
+              className="np-gp__list-drawer"
+              aria-label="Список свободных участков в Динской"
+              initial={reduced ? { opacity: 1 } : { opacity: 0, x: -12, y: 6 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={{ opacity: 0, x: -8, y: 4, pointerEvents: 'none', transition: reduced ? { duration: 0 } : SPRINGS.drawerExit }}
+              transition={reduced ? { duration: 0 } : SPRINGS.drawer}
+            >
+              <div className="np-gp__list-head">
+                <div>
+                  <b>Свободные дома</b>
+                  <span>{counts.free} {plural(counts.free, 'участок', 'участка', 'участков')} в продаже</span>
+                </div>
+                <button type="button" onClick={() => setShowList(false)} aria-label="Закрыть список">
+                  ✕
+                </button>
               </div>
-              <button type="button" onClick={() => setShowList(false)} aria-label="Закрыть список">
-                ✕
-              </button>
-            </div>
-            <ul className="np-gp__list-items">
-              {freeRows.map(({ plot, house }) => (
-                <li key={plot.n}>
-                  <button
-                    type="button"
-                    className={selectedPlot === plot.n ? 'is-sel' : undefined}
-                    onClick={(e) => handleSelectPlot(plot.n, e.currentTarget)}
-                  >
-                    <span className="np-gp__list-num">{plot.n}</span>
-                    <span className="np-gp__list-main">
-                      <b>{house.title.split(',')[0]} · {formatArea(house.area)} м²</b>
-                      <small>{shortStreet(plot.street)} · {(plot.area / 100).toFixed(1).replace('.', ',')} сот.</small>
-                    </span>
-                    <strong className="np-gp__list-price">{formatMillions(house.price)}</strong>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
+              <ul className="np-gp__list-items">
+                {freeRows.map(({ plot, house }) => (
+                  <li key={plot.n}>
+                    <button
+                      type="button"
+                      className={selectedPlot === plot.n ? 'is-sel' : undefined}
+                      onClick={(e) => handleSelectPlot(plot.n, e.currentTarget)}
+                    >
+                      <span className="np-gp__list-num">{plot.n}</span>
+                      <span className="np-gp__list-main">
+                        <b>{house.title.split(',')[0]} · {formatArea(house.area)} м²</b>
+                        <small>{shortStreet(plot.street)} · {(plot.area / 100).toFixed(1).replace('.', ',')} сот.</small>
+                      </span>
+                      <strong className="np-gp__list-price">{formatMillions(house.price)}</strong>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </motion.aside>
+          )}
+        </AnimatePresence>
 
         <div className="np-gp__zoom" role="group" aria-label="Масштаб генплана">
           <button type="button" disabled={zoomScale >= 2.6} onClick={() => zoomTo(zoomScale * 1.28)} aria-label="Приблизить генплан">
@@ -355,29 +368,62 @@ export function DinskayaGenplan({
 
             <div className="np-gp__mode" role="group" aria-label="Режим отображения">
               <button type="button" aria-pressed={layer === 'aerial'} onClick={() => setLayer('aerial')}>
-                Вид сверху
+                {layer === 'aerial' && (
+                  <motion.span
+                    layoutId="np-gp-mode-pill"
+                    className="np-gp__mode-pill"
+                    transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                  />
+                )}
+                <span className="np-gp__mode-label">Вид сверху</span>
               </button>
               <button type="button" aria-pressed={layer === 'scheme'} onClick={() => setLayer('scheme')}>
-                Схема
+                {layer === 'scheme' && (
+                  <motion.span
+                    layoutId="np-gp-mode-pill"
+                    className="np-gp__mode-pill"
+                    transition={reduced ? { duration: 0 } : SPRINGS.pill}
+                  />
+                )}
+                <span className="np-gp__mode-label">Схема</span>
               </button>
             </div>
           </div>
         </div>
 
-        {showInfra && (
-          <aside className="np-gp__infra-card" aria-label="Инфраструктура Динской">
-            <button type="button" className="np-gp__infra-close" onClick={() => {
-              setShowInfra(false)
-              infraButton.current?.focus()
-            }} aria-label="Закрыть инфраструктуру">×</button>
-            <h3>Рядом с посёлком</h3>
-            <ul>{infrastructure.map(item => <li key={item}>{item}</li>)}</ul>
-            {nearby.map(item => <p key={item.label}>{item.label} · {item.value}</p>)}
-          </aside>
-        )}
+        <AnimatePresence>
+          {showInfra && (
+            <motion.aside
+              key="infra"
+              className="np-gp__infra-card"
+              aria-label="Инфраструктура Динской"
+              initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6, pointerEvents: 'none', transition: reduced ? { duration: 0 } : SPRINGS.drawerExit }}
+              transition={reduced ? { duration: 0 } : SPRINGS.drawer}
+            >
+              <button type="button" className="np-gp__infra-close" onClick={() => {
+                setShowInfra(false)
+                infraButton.current?.focus()
+              }} aria-label="Закрыть инфраструктуру">×</button>
+              <h3>Рядом с посёлком</h3>
+              <ul>{infrastructure.map(item => <li key={item}>{item}</li>)}</ul>
+              {nearby.map(item => <p key={item.label}>{item.label} · {item.value}</p>)}
+            </motion.aside>
+          )}
+        </AnimatePresence>
 
-        {activePlot && (
-          <aside className="v4-gp__card np-gp__drawer" aria-label={`Карточка участка № ${activePlot.n}`}>
+        <AnimatePresence mode="wait">
+          {activePlot && (
+            <motion.aside
+              key={`plot-${activePlot.n}`}
+              className="v4-gp__card np-gp__drawer"
+              aria-label={`Карточка участка № ${activePlot.n}`}
+              initial={reduced ? { opacity: 1 } : { opacity: 0, x: 14, y: 6 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={{ opacity: 0, x: 10, pointerEvents: 'none', transition: reduced ? { duration: 0 } : SPRINGS.drawerExit }}
+              transition={reduced ? { duration: 0 } : SPRINGS.drawer}
+            >
             <button type="button" ref={closeRef} className="np-gp__drawer-close" onClick={closePlot} aria-label="Закрыть карточку участка">
               ✕
             </button>
@@ -476,8 +522,9 @@ export function DinskayaGenplan({
                 </div>
               )}
             </div>
-          </aside>
-        )}
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )

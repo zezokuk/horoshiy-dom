@@ -176,7 +176,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: v4-card .22s ease both;
 }
 .np-gp__list-head {
   display: flex;
@@ -262,8 +261,10 @@
   font: 600 18px var(--f-ui);
   color: var(--ink);
   box-shadow: 0 8px 22px rgba(14, 24, 18, .16);
+  transition: background-color .18s ease, border-color .18s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
 }
 .np-gp__zoom button:hover { border-color: var(--forest); background: #ffffff; }
+.np-gp__zoom button:active:not(:disabled) { transform: scale(.92); }
 
 /* Нижняя панель: легенда + свитч Инфраструктура + Вид сверху / Схема */
 .np-gp__bottom-bar {
@@ -334,15 +335,27 @@
 }
 .np-gp__mode button {
   all: unset;
+  position: relative;
   cursor: pointer;
   padding: 6px 14px;
   border-radius: 999px;
   font: 600 12.5px var(--f-ui);
   color: var(--moss);
+  transition: color .18s ease;
 }
 .np-gp__mode button[aria-pressed='true'] {
-  background: var(--forest);
   color: #ffffff;
+}
+.np-gp__mode-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--forest);
+  z-index: 0;
+}
+.np-gp__mode-label {
+  position: relative;
+  z-index: 1;
 }
 
 /* Всплывающая карточка объекта инфраструктуры */
@@ -393,7 +406,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: v4-card .22s ease both;
 }
 .np-gp__drawer-close {
   all: unset;

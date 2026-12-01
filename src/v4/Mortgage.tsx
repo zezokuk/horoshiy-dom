@@ -5,7 +5,7 @@
  * по семейной ипотеке. Ставка, срок, минимальный взнос и лимит — из админки («Компания → Семейная ипотека»),
  * формула — та же annuity, что на странице дома. Это прикидка: точные условия даёт банк, так и написано.
  */
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { goal } from '@/components/Metrika'
 import { annuity } from '@/lib/format'
 
@@ -14,6 +14,49 @@ type Family = { rate: number; years: number; minDown: number; limit: number }
 
 const rub = (v: number) => `${Math.round(v).toLocaleString('ru-RU')} ₽`
 const mln = (v: number) => `${(v / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} млн ₽`
+
+function useAnimatedNumber(target: number, durationMs = 240) {
+  const [display, setDisplay] = useState(target)
+  const currentRef = useRef(target)
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true
+      currentRef.current = target
+      setDisplay(target)
+      return
+    }
+    const reduced = typeof window !== 'undefined' && (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('no-motion')
+    )
+    if (reduced || Math.abs(target - currentRef.current) < 1) {
+      currentRef.current = target
+      setDisplay(target)
+      return
+    }
+    const from = currentRef.current
+    const start = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs)
+      const eased = 1 - Math.pow(1 - t, 3)
+      const val = from + (target - from) * eased
+      currentRef.current = val
+      setDisplay(val)
+      if (t < 1) raf = requestAnimationFrame(step)
+      else {
+        currentRef.current = target
+        setDisplay(target)
+      }
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [target, durationMs])
+
+  return display
+}
 
 export function Mortgage({ houses, family }: { houses: MortgageHouse[]; family: Family }) {
   const [code, setCode] = useState(houses[0]?.code ?? '')
@@ -32,6 +75,8 @@ export function Mortgage({ houses, family }: { houses: MortgageHouse[]; family: 
   const down = Math.max(need, Math.min(90, share))
   const credit = price * (1 - down / 100)
   const pay = useMemo(() => annuity(credit, family.rate, family.years), [credit, family.rate, family.years])
+  const smoothPay = useAnimatedNumber(pay)
+  const smoothCredit = useAnimatedNumber(credit)
   if (!house) return null
 
   return (
@@ -64,9 +109,9 @@ export function Mortgage({ houses, family }: { houses: MortgageHouse[]; family: 
       </div>
       <div className="v4-mort__out" aria-live="polite">
         <p className="v4-mort__label">Платёж в месяц, примерно</p>
-        <p className="v4-mort__pay">{rub(pay)}</p>
+        <p className="v4-mort__pay">{rub(smoothPay)}</p>
         <dl>
-          <div><dt>Кредит</dt><dd>{rub(credit)}</dd></div>
+          <div><dt>Кредит</dt><dd>{rub(smoothCredit)}</dd></div>
           <div><dt>Ставка</dt><dd>{family.rate.toLocaleString('ru-RU')} %</dd></div>
           <div><dt>Срок</dt><dd>{family.years} лет</dd></div>
         </dl>
