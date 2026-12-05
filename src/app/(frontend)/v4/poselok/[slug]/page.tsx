@@ -7,6 +7,7 @@ import { JsonLd, breadcrumbsLd, estateLd } from '@/lib/seo'
 import { mainHref } from '@/lib/site'
 import { cleanPhotoUrl, estateSale, estateView, genplanEstate, houseView } from '@/lib/view'
 import { housePhotography, projectCleanPhoto } from '@/v4/housePhotography'
+import { projectToHouseHref } from '@/v4/houseRouting'
 import { MotionRoot } from '@/v3/motion/MotionRoot'
 import { HousePicker, type PickHouse } from '@/v3/home/HousePicker'
 import { StickyCta } from '@/v3/home/StickyCta'
@@ -47,7 +48,7 @@ export default async function V4Estate({ params }: Props) {
   const { slug } = await params
   const e = await getEstate(slug)
   if (!e) notFound()
-  const [company, houses, projects] = await Promise.all([getCompany(), getHouses({ estate: e.id }), getProjects()])
+  const [company, houses, allHouses, projects] = await Promise.all([getCompany(), getHouses({ estate: e.id }), getHouses(), getProjects()])
   const region = (typeof e.region === 'object' ? e.region : undefined) as Region | undefined
   const v = estateView(e, houses)
   const all = houses.map(houseView)
@@ -103,8 +104,9 @@ export default async function V4Estate({ params }: Props) {
         freeInEstate: mineFree.length,
         minPrice: prices.length ? Math.min(...prices) : null,
         minPlot: plotSizes.length ? Math.min(...plotSizes) : null,
-        firstFreeHref: mineFree[0] ? `/v4/dom/${mineFree[0].code}` : null,
-        projectHref: `/v4/proekt/${p.slug}`,
+        targetHref: mineFree[0]
+          ? `/v4/dom/${mineFree[0].code}`
+          : projectToHouseHref(p, allHouses, `/v4/dom/${sampleRaw.code}`),
       }
     })
     .filter((x): x is NonNullable<typeof x> => x !== null)
@@ -412,16 +414,10 @@ export default async function V4Estate({ params }: Props) {
                           : 'Вы можете посмотреть планировку проекта и выбрать такой же тип дома в другом нашем посёлке.'}
                       </p>
                       <div className="v4-etype-card__btns">
-                        {t.firstFreeHref ? (
-                          <a className="v4-pik-btn v4-pik-btn--accent" href={t.firstFreeHref}>
-                            <span>Смотреть дом →</span>
-                          </a>
-                        ) : (
-                          <a className="v4-pik-btn v4-pik-btn--accent" href={t.projectHref}>
-                            <span>Смотреть проект →</span>
-                          </a>
-                        )}
-                        <a className="v4-pik-btn" href={t.projectHref}>
+                        <a className="v4-pik-btn v4-pik-btn--accent" href={t.targetHref}>
+                          <span>{t.freeInEstate > 0 ? 'Смотреть дом →' : 'Смотреть вариант →'}</span>
+                        </a>
+                        <a className="v4-pik-btn" href={`${t.targetHref}#plan`}>
                           <span>Планировка и детали →</span>
                         </a>
                       </div>

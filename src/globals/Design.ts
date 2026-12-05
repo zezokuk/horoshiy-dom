@@ -16,11 +16,41 @@ export const Design: GlobalConfig = {
   admin: {
     group: 'Настройки',
     hidden: adminOnlyInMenu,
-    description: 'Первый экран, цвета и приёмы сайта. Сохраните — и обновите страницу сайта.',
+    description: 'Настройки первого экрана актуального сайта. Сохраните — и обновите страницу сайта.',
   },
   access: { read: anyone, update: adminOnly },
   hooks: { afterChange: [revalidateGlobal] },
   fields: [
+    {
+      name: 'v4HeroImage',
+      label: 'Фото первого экрана (компьютер, 16:9)',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Горизонтальное фото (рекомендуется 1920×1080, где небо сверху свободно под заголовок). Пусто — стандартное фото.' },
+    },
+    {
+      name: 'v4HeroMobileImage',
+      label: 'Фото первого экрана (телефон)',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Необязательно: отдельный кадр для узких экранов. Пусто — подстроится основное фото.' },
+    },
+    {
+      name: 'v4HeroSubtitle',
+      label: 'Подпись на первом экране (внизу слева)',
+      type: 'textarea',
+      admin: { description: 'Пусто — «Готовые кирпичные дома с участком в собственных посёлках»' },
+    },
+    {
+      name: 'v4HeroAtmosphere',
+      label: 'Сцена первого экрана',
+      type: 'select',
+      defaultValue: 'dawn',
+      options: [
+        { label: 'Живой утренний рассвет: солнце справа за листвой, облака и кроны (2B)', value: 'dawn' },
+        { label: 'Чистое фото (дневной или вечерний готовый кадр без фильтра)', value: 'clean' },
+      ],
+    },
     {
       name: 'hero',
       label: 'Первый экран главной',
@@ -38,7 +68,7 @@ export const Design: GlobalConfig = {
         { label: 'Минимализм с нитью', value: 'hero-3' },
         { label: 'Прежний: текст слева, фото справа', value: 'current' },
       ],
-      admin: { description: 'Посмотреть любой вариант вживую: /preview/hero-1 … /preview/hero-5 и /preview/current' },
+      admin: { hidden: true, description: 'Посмотреть любой вариант вживую: /preview/hero-1 … /preview/hero-5 и /preview/current' },
     },
     {
       name: 'palette',
@@ -46,6 +76,7 @@ export const Design: GlobalConfig = {
       type: 'select',
       required: true,
       defaultValue: 'forest',
+      admin: { hidden: true },
       options: [
         { label: 'v2 · A «Листва»: белый фон, свежий зелёный (основной)', value: 'listva' },
         { label: 'v2 · B «Шалфей»: белый фон, спокойный зелёный', value: 'shalfey' },
@@ -67,10 +98,11 @@ export const Design: GlobalConfig = {
         { label: 'Сначала посёлки, потом «Кто строит»', value: 'estates' },
         { label: 'На одном экране: слева основатель, справа посёлки', value: 'together' },
       ],
-      admin: { description: 'Второй и третий экраны главной (палитры v2)' },
+      admin: { hidden: true, description: 'Второй и третий экраны главной (палитры v2)' },
     },
     {
       type: 'row',
+      admin: { hidden: true },
       fields: [
         { name: 'colorDark', label: 'Свой тёмный цвет', type: 'text', validate: hex, admin: { placeholder: '#26352c', description: 'Фоны, кнопки. Пусто — из набора выше' } },
         { name: 'colorAccent', label: 'Свой акцент', type: 'text', validate: hex, admin: { placeholder: '#b0915f', description: 'Золото: линии, цифры, главная кнопка' } },
@@ -80,7 +112,7 @@ export const Design: GlobalConfig = {
       name: 'effects',
       label: 'Приёмы',
       type: 'group',
-      admin: { description: 'Выключенный приём заменяется простым вариантом, страница не ломается' },
+      admin: { hidden: true, description: 'Выключенный приём заменяется простым вариантом, страница не ломается' },
       fields: [
         { name: 'thread', label: 'Золотая нить по главной', type: 'checkbox', defaultValue: true },
         { name: 'motion', label: 'Переходы между страницами и наклон карточек за мышью', type: 'checkbox', defaultValue: true },

@@ -10,6 +10,7 @@ import { mainHref } from '@/lib/site'
 import { cleanPhotoUrl, houseView, roomsView } from '@/lib/view'
 import { HouseDetailGallery } from '@/v4/HouseDetailGallery'
 import { fallbackHouseFrames, housePhotography } from '@/v4/housePhotography'
+import { projectHouses } from '@/v4/houseRouting'
 import { Mortgage } from '@/v4/Mortgage'
 import { V4Bar, V4Footer, telOf } from '@/v4/Shell'
 import { SLIDE_CODE, v4img } from '@/v4/images'
@@ -60,7 +61,9 @@ export default async function HouseDetail({ params }: Props) {
   const region = typeof estate.region === 'object' ? estate.region : null
   const project = typeof house.project === 'object' ? house.project : null
   const h = houseView(house)
-  const [company, freeHouses] = await Promise.all([getCompany(), getHouses({ status: 'free' })])
+  const [company, allHouses] = await Promise.all([getCompany(), getHouses()])
+  const freeHouses = allHouses.filter((other) => other.status === 'free')
+  const sameProjectHouses = project ? projectHouses(project, allHouses) : []
   const related = freeHouses.filter((other) => other.code !== h.code).sort((a, b) => Math.abs(a.price - h.price) - Math.abs(b.price - h.price)).slice(0, 3)
   const typeName = project?.name || h.title.split(',')[0]
   const cleanAddr = cleanSinglePlotAddress(h.title, estate.name, h.plotNo)
@@ -115,6 +118,38 @@ export default async function HouseDetail({ params }: Props) {
             {family && canVisit && <a className="hd-finance" href="#ipoteka">Рассчитать ипотеку <span aria-hidden>↓</span></a>}
           </div>
         </div>
+        {sameProjectHouses.length > 1 && (
+          <section className="hd-plots" aria-label="Другие участки этого проекта">
+            <div className="hd-plots-head">
+              <h2>Этот проект на других участках</h2>
+              <span>{sameProjectHouses.length} {plural(sameProjectHouses.length, 'вариант', 'варианта', 'вариантов')}</span>
+            </div>
+            <div className="hd-plots-strip">
+              {sameProjectHouses.map((item) => {
+                const v = houseView(item)
+                const isCurrent = v.code === h.code
+                const plotLabel = v.plotNo != null ? `уч. № ${v.plotNo}` : cleanSinglePlotAddress(v.title, v.estateName, v.plotNo).fullAddress
+                const statusText = v.status === 'free' ? formatMillions(v.price) : STATUS_LABEL[v.status]
+                if (isCurrent) {
+                  return (
+                    <span key={v.code} className="hd-plot-chip is-current" aria-current="page" data-status={v.status}>
+                      <i aria-hidden />
+                      <b>{v.estateName} · {plotLabel}</b>
+                      <span>{[v.plot, statusText].filter(Boolean).join(' · ')}</span>
+                    </span>
+                  )
+                }
+                return (
+                  <a key={v.code} className="hd-plot-chip" href={`/v4/dom/${v.code}`} data-status={v.status}>
+                    <i aria-hidden />
+                    <b>{v.estateName} · {plotLabel}</b>
+                    <span>{[v.plot, statusText].filter(Boolean).join(' · ')}</span>
+                  </a>
+                )
+              })}
+            </div>
+          </section>
+        )}
         {(renderSrc || planSrc || h.features.length > 0) && <section className="hd-section hd-layout" id="plan">
           <div className="hd-section-copy">
             <h2>Внутри дома</h2>

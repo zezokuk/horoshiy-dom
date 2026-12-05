@@ -40,13 +40,14 @@ async function run(browser, tag, opts) {
 
   // Первый экран ведёт к предложению конкретного дома.
   const home = await page.evaluate(() => ({
-    hasDawn: getComputedStyle(document.querySelector('.buyer-hero__night')).animationName.includes('buyer-dawn'),
-    hasStar: getComputedStyle(document.querySelector('.buyer-hero__stars i')).animationName.includes('buyer-star'),
+    hasDawn: getComputedStyle(document.querySelector('.buyer-hero__predawn')).animationName.includes('buyer-dawn'),
+    hasSunrise: getComputedStyle(document.querySelector('.buyer-hero__sunrise')).animationName.includes('buyer-sunrise'),
+    hasMist: getComputedStyle(document.querySelector('.buyer-hero__mist')).animationName.includes('buyer-mist'),
     next: document.querySelector('.buyer-hero').nextElementSibling?.id,
     bg: getComputedStyle(document.querySelector('.v3.v4')).backgroundColor,
     fits: document.documentElement.scrollWidth <= innerWidth,
   }))
-  if (!opts.reducedMotion) ok(`${tag}: на первом экране звезда и рассвет`, home.hasDawn && home.hasStar)
+  if (!opts.reducedMotion) ok(`${tag}: на первом экране предрассветная дымка и восход`, home.hasDawn && home.hasSunrise && home.hasMist)
   ok(`${tag}: после первого экрана сразу дома`, home.next === 'doma')
   ok(`${tag}: светлый фон и нет горизонтальной прокрутки`, home.bg === 'rgb(250, 249, 245)' && home.fits)
   if (SHOTS && !opts.reducedMotion) await page.screenshot({ path: `${SHOTS}/${tag}-01-hero.jpg`, quality: 75 })

@@ -286,6 +286,10 @@ export interface Estate {
   infrastructure?: string[] | null;
   extras?: string[] | null;
   /**
+   * Ссылка на видеообзор (VK Видео, RuTube или прямой MP4)
+   */
+  videoUrl?: string | null;
+  /**
    * Ряды участков для 3D-генплана: {"rows":[6,6],"road":"between","commercial":3} — два ряда по 6, улица между ними, 3 коммерческих здания. Пусто — сетка по числу домов. Позже — участки по генплану застройщика
    */
   genplan?:
@@ -513,6 +517,10 @@ export interface Lead {
 export interface Promo {
   id: number;
   /**
+   * Короткий ярлык сверху: «Спецпредложение» или «Семейная ипотека 6%»
+   */
+  badge?: string | null;
+  /**
    * «Скидка 300 000 ₽ на дома в Динской»
    */
   title: string;
@@ -523,7 +531,7 @@ export interface Promo {
    */
   region?: (number | null) | Region;
   /**
-   * Например: /catalog или https://krd.… Пусто — кнопка открывает заявку
+   * Например: /v4/doma или https://… (нужна, если выбрано «Перевести по ссылке»)
    */
   link?: string | null;
   cta?: string | null;
@@ -533,6 +541,18 @@ export interface Promo {
    */
   until?: string | null;
   order?: number | null;
+  showAsPopup?: boolean | null;
+  /**
+   * Например: 15 (или 60 = через 1 минуту)
+   */
+  delaySeconds?: number | null;
+  /**
+   * Сколько часов не показывать снова тому же гостю
+   */
+  cooldownHours?: number | null;
+  displayStyle?: ('corner' | 'modal') | null;
+  placement?: ('all' | 'home' | 'catalog' | 'estates') | null;
+  ctaAction?: ('form' | 'link') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -801,6 +821,7 @@ export interface EstatesSelect<T extends boolean = true> {
   utilities?: T;
   infrastructure?: T;
   extras?: T;
+  videoUrl?: T;
   genplan?: T;
   seo?:
     | T
@@ -923,6 +944,7 @@ export interface LeadsSelect<T extends boolean = true> {
  * via the `definition` "promos_select".
  */
 export interface PromosSelect<T extends boolean = true> {
+  badge?: T;
   title?: T;
   text?: T;
   image?: T;
@@ -932,6 +954,12 @@ export interface PromosSelect<T extends boolean = true> {
   active?: T;
   until?: T;
   order?: T;
+  showAsPopup?: T;
+  delaySeconds?: T;
+  cooldownHours?: T;
+  displayStyle?: T;
+  placement?: T;
+  ctaAction?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1158,13 +1186,26 @@ export interface Company {
   createdAt?: string | null;
 }
 /**
- * Первый экран, цвета и приёмы сайта. Сохраните — и обновите страницу сайта.
+ * Настройки первого экрана актуального сайта. Сохраните — и обновите страницу сайта.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "design".
  */
 export interface Design {
   id: number;
+  /**
+   * Горизонтальное фото (рекомендуется 1920×1080, где небо сверху свободно под заголовок). Пусто — стандартное фото.
+   */
+  v4HeroImage?: (number | null) | Media;
+  /**
+   * Необязательно: отдельный кадр для узких экранов. Пусто — подстроится основное фото.
+   */
+  v4HeroMobileImage?: (number | null) | Media;
+  /**
+   * Пусто — «Готовые кирпичные дома с участком в собственных посёлках»
+   */
+  v4HeroSubtitle?: string | null;
+  v4HeroAtmosphere?: ('dawn' | 'clean') | null;
   /**
    * Посмотреть любой вариант вживую: /preview/hero-1 … /preview/hero-5 и /preview/current
    */
@@ -1379,6 +1420,10 @@ export interface CompanySelect<T extends boolean = true> {
  * via the `definition` "design_select".
  */
 export interface DesignSelect<T extends boolean = true> {
+  v4HeroImage?: T;
+  v4HeroMobileImage?: T;
+  v4HeroSubtitle?: T;
+  v4HeroAtmosphere?: T;
   hero?: T;
   palette?: T;
   homeOrder?: T;

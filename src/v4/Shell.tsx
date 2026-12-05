@@ -6,7 +6,8 @@ import type { CSSProperties } from 'react'
 import { LeadForm } from '@/components/LeadForm'
 import type { Company } from '@/payload-types'
 import { V4MobileNav } from '@/v4/V4MobileNav'
-import { getHouse } from '@/lib/data'
+import { getHouse, getPromos, img } from '@/lib/data'
+import { PromoPopup, type PromoPopupData } from '@/v4/PromoPopup'
 import { SalesTriggerWidget } from '@/v4/SalesTriggerWidget'
 
 export const NAV = [
@@ -160,9 +161,26 @@ export function V4Final({ company, n, context, title = 'Приезжайте', e
 const FOOT = 'Хороший дом'
 
 export async function V4Footer({ since, phone }: { since?: number | null; phone?: string | null }) {
-  const available = await getHouse('kr-tip3')
+  const [available, promos] = await Promise.all([getHouse('kr-tip3'), getPromos()])
   const offer = available?.status === 'free' && available.price > 0
     ? { href: '/v4/dom/' + available.code, price: available.price }
+    : null
+  const activePopup = promos.find((p) => p.showAsPopup !== false)
+  const popupData: PromoPopupData | null = activePopup
+    ? {
+        id: activePopup.id,
+        badge: activePopup.badge ?? null,
+        title: activePopup.title,
+        text: activePopup.text ?? null,
+        imageUrl: img(activePopup.image, 'wide') ?? img(activePopup.image, 'card'),
+        link: activePopup.link ?? null,
+        cta: activePopup.cta ?? null,
+        delaySeconds: activePopup.delaySeconds ?? 18,
+        cooldownHours: activePopup.cooldownHours ?? 24,
+        displayStyle: activePopup.displayStyle === 'modal' ? 'modal' : 'corner',
+        placement: (activePopup.placement as PromoPopupData['placement']) ?? 'all',
+        ctaAction: activePopup.ctaAction === 'link' ? 'link' : 'form',
+      }
     : null
   return (
     <>
@@ -173,6 +191,7 @@ export async function V4Footer({ since, phone }: { since?: number | null; phone?
         </div>
         <p className="v4-foot__word" aria-hidden>{[...FOOT].map((ch, k) => <span key={k} style={{ '--i': k } as CSSProperties}>{ch === ' ' ? ' ' : ch}</span>)}</p>
       </footer>
+      <PromoPopup promo={popupData} phone={phone} />
     </>
   )
 }

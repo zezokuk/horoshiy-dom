@@ -3,6 +3,7 @@ import { getCompany, getHouses, getProjects, img, plural } from '@/lib/data'
 import { formatMillions } from '@/lib/format'
 import { cleanPhotoUrl, houseView } from '@/lib/view'
 import { housePhotography, projectCleanPhoto } from '@/v4/housePhotography'
+import { projectToHouseHref } from '@/v4/houseRouting'
 import { MotionRoot } from '@/v3/motion/MotionRoot'
 import { HousePicker, type PickHouse, type PickProjectType } from '@/v3/home/HousePicker'
 import { StickyCta } from '@/v3/home/StickyCta'
@@ -40,7 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function V4Catalog({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view } = await searchParams
-  const [company, houses, projects] = await Promise.all([getCompany(), getHouses({ status: 'free' }), getProjects()])
+  const [company, allHouses, projects] = await Promise.all([getCompany(), getHouses(), getProjects()])
+  const houses = allHouses.filter((h) => h.status === 'free')
   const free = houses.map(houseView).sort((a, b) => a.price - b.price)
   const rawByCode = new Map(houses.map((x) => [x.code, x]))
   const projectOf = (h: (typeof houses)[number]) => (typeof h.project === 'object' ? h.project?.id : h.project)
@@ -89,7 +91,7 @@ export default async function V4Catalog({ searchParams }: { searchParams: Promis
         plan: img(p.plan, 'wide'),
         free: mine.length,
         fromPrice: prices.length ? Math.min(...prices) : null,
-        href: `/v4/proekt/${p.slug}`,
+        href: projectToHouseHref(p, allHouses, '/v4/doma?view=houses'),
         estatesSummary: estatesSummary || undefined,
       }
     })
@@ -109,7 +111,7 @@ export default async function V4Catalog({ searchParams }: { searchParams: Promis
         />
         <section className="v3-sec v4-sec" style={{ paddingTop: 0 }}>
           <div className="v3-wrap">
-            <HousePicker houses={pick} projectTypes={projectTypes} catalogHref="/v4/doma" grid typeFilter initialMode={view === 'houses' ? 'houses' : 'types'} />
+            <HousePicker houses={pick} projectTypes={projectTypes} catalogHref="/v4/doma" grid typeFilter initialMode={view === 'types' ? 'types' : 'houses'} />
           </div>
         </section>
         <V4Final company={company} context="Каталог v4: запись на показ" />

@@ -164,3 +164,19 @@ html:has(.hd-lightbox[open]) { overflow: hidden; }
   .v4.hd-page .hd-identity h1 { max-width: none; font-size: clamp(36px, 9vw, 55px); margin: 0; line-height: 1.02; }
   .hd-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 16px; }
 }
+.hd-plots { padding: 24px 0 34px; border-top: 1px solid var(--line); }
+.hd-plots-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.v4.hd-page .hd-plots-head h2 { font: 500 clamp(24px, 2.3vw, 34px)/1.1 var(--f-emo); color: var(--forest); margin: 0; }
+.hd-plots-head span { font: 500 13px/1.3 var(--f-ui); color: var(--moss); }
+.hd-plots-strip { display: flex; flex-wrap: wrap; gap: 10px; }
+.hd-plot-chip { display: grid; grid-template-columns: 8px 1fr; grid-template-rows: auto auto; column-gap: 9px; row-gap: 2px; align-items: center; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; text-decoration: none; color: var(--ink); transition: border-color .18s, background-color .18s, transform .18s; }
+.hd-plot-chip i { grid-row: 1 / span 2; width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
+.hd-plot-chip[data-status="reserved"] i { background: #957347; }
+.hd-plot-chip[data-status="sold"] i { background: #899086; }
+.hd-plot-chip b { font: 600 13px/1.25 var(--f-ui); color: var(--forest); }
+.hd-plot-chip span { font: 500 12px/1.3 var(--f-ui); color: var(--moss); }
+a.hd-plot-chip:hover { border-color: var(--forest); background: var(--mist); transform: translateY(-1px); }
+.hd-plot-chip.is-current { border-color: var(--forest); background: var(--forest); color: #fff; }
+.hd-plot-chip.is-current b { color: #fff; }
+.hd-plot-chip.is-current span { color: rgba(255, 255, 255, .82); }
+.hd-plot-chip.is-current i { background: #9ad8ad; }

@@ -6,11 +6,26 @@ import './buyerHero.css'
 type BuyerHeroProps = {
   phone?: string | null
   priceFrom?: string
+  heroImage?: string | null
+  heroMobileImage?: string | null
+  subtitle?: string | null
+  atmosphere?: 'dawn' | 'clean' | null
 }
 
 /** The day and night treatments share one photograph so the roof and windows stay registered. */
-export default function BuyerHero({ phone, priceFrom }: BuyerHeroProps) {
+export default function BuyerHero({
+  phone,
+  priceFrom,
+  heroImage,
+  heroMobileImage,
+  subtitle,
+  atmosphere = 'dawn',
+}: BuyerHeroProps) {
   const scene = useRef<HTMLElement>(null)
+  const isClean = atmosphere === 'clean'
+  const desktopSrc = heroImage || '/design/hero-2b-morning.webp'
+  const mobileSrc = heroMobileImage || heroImage || '/design/hero-2b-morning-phone.webp'
+  const hasCustomImage = Boolean(heroImage)
   useEffect(() => {
     const el = scene.current
     if (!el) return
@@ -30,25 +45,31 @@ export default function BuyerHero({ phone, priceFrom }: BuyerHeroProps) {
   }
 
   return (
-    <section className="buyer-hero" id="top" ref={scene} aria-labelledby="buyer-hero-title">
+    <section className={`buyer-hero${isClean ? ' buyer-hero--clean' : ''}`} id="top" ref={scene} aria-labelledby="buyer-hero-title">
       <div className="buyer-hero__landscape">
         <div className="buyer-hero__image">
           <picture>
-            <source media="(max-width: 700px)" srcSet="/design/hero-morning-phone.webp" />
+            <source media="(max-width: 700px)" srcSet={mobileSrc} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/design/hero-morning.webp" width="1920" height="1288" alt="Фасад типового кирпичного дома с участком" fetchPriority="high" />
+            <img src={desktopSrc} width="1920" height="1080" alt="Улица готовых кирпичных домов с участками на рассвете" fetchPriority="high" />
           </picture>
-          <div className="buyer-hero__night" aria-hidden="true" />
-          <div className="buyer-hero__sunrise" aria-hidden="true" />
-          <div className="buyer-hero__windows" aria-hidden="true">
-            <i className="bh-win bh-win--l" />
-            <i className="bh-win bh-win--porch" />
-            <i className="bh-win bh-win--r" />
-            <span className="bh-win-spill" />
-          </div>
+          {!isClean && (
+            <>
+              <div className="buyer-hero__predawn" aria-hidden="true" />
+              <div className="buyer-hero__sunrise" aria-hidden="true" />
+              {!hasCustomImage && (
+                <div className="buyer-hero__windows" aria-hidden="true">
+                  <i className="bh-win bh-win--gable" />
+                  <i className="bh-win bh-win--dormer" />
+                  <i className="bh-win bh-win--right" />
+                  <span className="bh-win-spill" />
+                </div>
+              )}
+            </>
+          )}
         </div>
+        {!isClean && <div className="buyer-hero__mist" aria-hidden="true" />}
       </div>
-      <div className="buyer-hero__stars" aria-hidden="true"><i /></div>
       <div className="buyer-hero__veil" aria-hidden="true" />
       <header className="buyer-hero__nav">
         <a href="/v4" className="buyer-hero__brand" aria-label="Хороший дом — главная">
@@ -70,7 +91,12 @@ export default function BuyerHero({ phone, priceFrom }: BuyerHeroProps) {
       </header>
       <h1 id="buyer-hero-title" className="buyer-hero__title">Хороший <em>дом</em></h1>
       <div className="buyer-hero__foot">
-        <p>Готовые кирпичные дома с участком<br />в собственных посёлках{priceFrom && <span> · от {priceFrom}</span>}</p>
+        <p>
+          {subtitle?.trim() ? subtitle.trim() : (
+            <>Готовые кирпичные дома с участком<br />в собственных посёлках</>
+          )}
+          {priceFrom && <span> · от {priceFrom}</span>}
+        </p>
         <a className="buyer-hero__action" href="#doma">Выбрать дом <span aria-hidden="true">↓</span></a>
       </div>
     </section>

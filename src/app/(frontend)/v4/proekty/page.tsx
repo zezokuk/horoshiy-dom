@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getCompany, getHouses, getProjects, img, plural } from '@/lib/data'
 import { cleanPhotoUrl } from '@/lib/view'
+import { projectToHouseHref } from '@/v4/houseRouting'
 import { MotionRoot } from '@/v3/motion/MotionRoot'
 import { StickyCta } from '@/v3/home/StickyCta'
 import { TypeList, type TypeView } from '@/v4/TypeList'
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
 }
 
 export default async function V4Projects() {
-  const [company, houses, projects] = await Promise.all([getCompany(), getHouses({ status: 'free' }), getProjects()])
+  const [company, allHouses, projects] = await Promise.all([getCompany(), getHouses(), getProjects()])
+  const houses = allHouses.filter((h) => h.status === 'free')
   const types: TypeView[] = projects
     .map((p) => {
       const mine = houses.filter((h) => (typeof h.project === 'object' ? h.project?.id : h.project) === p.id)
@@ -27,7 +29,7 @@ export default async function V4Projects() {
       return {
         slug: p.slug, name: p.name, area: p.area ?? null, storeys: p.storeys ?? null, bedrooms: p.bedrooms ?? null,
         photo: cleanPhotoUrl(img(p.photo, 'wide')), thumb: cleanPhotoUrl(img(p.photo, 'card')), free: mine.length, from: prices.length ? Math.min(...prices) : null,
-        href: `/v4/proekt/${p.slug}`,
+        href: projectToHouseHref(p, allHouses, '/v4/doma?view=houses'),
       }
     })
     .filter((t) => t.photo)

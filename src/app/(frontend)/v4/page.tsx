@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { getCompany, getEstates, getHouses, getProjects, getRegions, img } from '@/lib/data'
+import { getCompany, getDesign, getEstates, getHouses, getProjects, getRegions, img } from '@/lib/data'
 import { annuity, formatMillions } from '@/lib/format'
 import { JsonLd, faqLd, organizationLd } from '@/lib/seo'
 import { byEstateStatus, estateSale, estateView, houseView } from '@/lib/view'
@@ -12,6 +12,7 @@ import { HouseWalk } from '@/v4/HouseWalk'
 import { FeaturedHouses, type FeaturedHouse } from '@/v4/FeaturedHouses'
 import { HandoverStories } from '@/v4/HandoverStories'
 import { housePhotography } from '@/v4/housePhotography'
+import { projectToHouseHref } from '@/v4/houseRouting'
 import { MapGenplanFlow, type FlowEstate } from '@/v4/MapGenplanFlow'
 import { V4Bar, V4Final, V4Fonts, V4Footer } from '@/v4/Shell'
 import { V4Motion } from '@/v4/V4Motion'
@@ -102,7 +103,7 @@ function cleanSingleAddress(rawTitle: string, estateName: string, plotNo: number
 }
 
 export default async function V4Home() {
-  const [company, estates, houses, projects, regions] = await Promise.all([getCompany(), getEstates(), getHouses(), getProjects(), getRegions()])
+  const [company, design, estates, houses, projects, regions] = await Promise.all([getCompany(), getDesign(), getEstates(), getHouses(), getProjects(), getRegions()])
   const allHouses = houses.map(houseView)
   const free = allHouses.filter((h) => h.status === 'free').sort((a, b) => a.price - b.price)
   const priceFrom = free.find((h) => h.price > 0)?.price
@@ -223,9 +224,15 @@ export default async function V4Home() {
       }
     })
 
-  const rooms = projects.find((p) => p.slug === 'tip-5')?.rooms
+  const tip5Project = projects.find((p) => p.slug === 'tip-5')
+  const rooms = tip5Project?.rooms
   const walkAreas = [null, ...['Прихожая', 'Кухня-гостиная', 'Терраса'].map((name) => rooms?.find((r) => r.name === name)?.area ?? null)]
   const walkHouse = free.find((h) => h.code === 'di-tip5')
+  const walkHref = walkHouse
+    ? `/v4/dom/${walkHouse.code}`
+    : tip5Project
+      ? projectToHouseHref(tip5Project, houses, '/v4/doma?view=houses')
+      : '/v4/doma?view=houses'
   const faq = company.faq ?? []
 
   return (
@@ -238,11 +245,18 @@ export default async function V4Home() {
       <MotionRoot>
         <V4Motion />
 
-        <BuyerHero phone={company.phone} priceFrom={priceFrom ? formatMillions(priceFrom) : undefined} />
+        <BuyerHero
+          phone={company.phone}
+          priceFrom={priceFrom ? formatMillions(priceFrom) : undefined}
+          heroImage={img(design.v4HeroImage, 'wide')}
+          heroMobileImage={img(design.v4HeroMobileImage, 'wide')}
+          subtitle={design.v4HeroSubtitle}
+          atmosphere={design.v4HeroAtmosphere === 'clean' ? 'clean' : 'dawn'}
+        />
         <FeaturedHouses houses={featured} count={free.length} />
         <HouseWalk
           areas={walkAreas}
-          href={walkHouse ? '/v4/dom/' + walkHouse.code : '/v4/proekt/tip-5'}
+          href={walkHref}
           linkText={walkHouse ? 'Посмотреть дом в Динской' : 'Посмотреть проект «Тип 5»'}
         />
         <CountryLifeStory />

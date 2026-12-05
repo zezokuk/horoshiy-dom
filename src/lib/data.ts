@@ -13,7 +13,7 @@ export const payloadClient = cache(async () => getPayload({ config }))
 export const getCompany = cache(async (): Promise<Company> => (await payloadClient()).findGlobal({ slug: 'company', depth: 1 }))
 
 /** «Внешний вид»: first screen, colours, effects (globals/Design). Never saved yet — the defaults. */
-export const getDesign = cache(async (): Promise<Design> => (await payloadClient()).findGlobal({ slug: 'design', depth: 0 }))
+export const getDesign = cache(async (): Promise<Design> => (await payloadClient()).findGlobal({ slug: 'design', depth: 1 }))
 
 /** «SEO и поиск»: page titles, confirmation codes, the share picture (globals/Seo). */
 export const getSeo = cache(async (): Promise<Seo> => (await payloadClient()).findGlobal({ slug: 'seo', depth: 1 }))

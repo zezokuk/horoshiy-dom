@@ -90,6 +90,12 @@ export const Estates: CollectionConfig = {
     { name: 'infrastructure', label: 'Инфраструктура', type: 'text', hasMany: true },
     { name: 'extras', label: 'Особенности посёлка', type: 'text', hasMany: true },
     {
+      name: 'videoUrl',
+      label: 'Видеообзор посёлка (ссылка)',
+      type: 'text',
+      admin: { description: 'Ссылка на видеообзор (VK Видео, RuTube или прямой MP4)' },
+    },
+    {
       name: 'genplan',
       label: 'Генплан (раскладка)',
       type: 'json',
