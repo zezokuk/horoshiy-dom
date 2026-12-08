@@ -28,10 +28,10 @@ export const metadata: Metadata = {
 const COVER_BY_SLUG: Record<string, string> = {
   dinskaya: '/v4/houses/tip5-clean.webp',
   'druzhby-43': '/v4/houses/tip10-clean.webp',
-  'krasnaya-39': '/v4/img/slide-tip-3.webp',
+  'krasnaya-39': '/v4/houses/tip3-real.webp',
   novovelichkovskaya: '/v4/houses/tip6-clean.webp',
   'yuzhnyy-veter': '/v4/houses/yuzhnyy-veter-real.webp',
-  kalina: '/v4/img/slide-tip-2.webp',
+  kalina: '/v4/houses/kalina-front.webp',
 }
 
 export default async function V4Places() {

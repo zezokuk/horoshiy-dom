@@ -70,16 +70,17 @@ export const ADVANTAGES = [
 ];
 
 export const FINISHING = [
-  "Разводка электрики: розетки, выключатели, вывод под люстру",
-  "Штукатурка по маякам, 1 слой шпаклёвки",
-  "Отопление: радиаторы в каждой комнате, котёл газовый или электрический",
-  "Двор, парковка на 2 автомобиля, отмостка тротуарной плиткой",
+  "Разводка электричества и отопления, электрический котёл",
+  "Штукатурка стен по маякам",
+  "Откатные или распашные ворота, отмостка и паркоместо из тротуарной плитки",
+  "Скважина (второй водоносный слой), свет 15 кВт, газ по меже, септик до 9 м³",
 ];
 
 export const MORTGAGE_PROGRAMS = [
   { name: "Семейная ипотека", text: "Для семей с детьми — льготная ставка по госпрограмме." },
   { name: "IT-ипотека", text: "Для специалистов аккредитованных IT-компаний." },
-  { name: "Военная ипотека", text: "Для участников накопительно-ипотечной системы." },
+  { name: "Сельская ипотека", text: "Льготная программа на дома в станице Динской и сельских локациях." },
+  { name: "Рассрочка", text: "Индивидуальные условия рассрочки напрямую от застройщика." },
 ];
 
 // Value block «Хороший дом — там, где семья»: only facts from the developer's own materials.
@@ -228,7 +229,7 @@ export const ESTATES: Estate[] = [
     kind: "Проект",
     place: "ст. Динская",
     region: "Краснодарский край",
-    address: "ст. Динская, ул. Славянская, 78",
+    address: "ст. Динская, ул. Славянская, 101",
     coords: [45.24112, 39.252861],
     homes: 36, // Александр 13.11
     tagline: "Самый большой выбор домов — у реки на севере станицы",
@@ -272,14 +273,14 @@ export const HOUSE_TYPES: Record<string, HouseType> = {
   "Тип 12": { code: "Тип 12", bedrooms: 3, bathrooms: 2, features: ["Кухня-гостиная", "Бойлерная", "Кладовая", "Прихожая"] },
 };
 
-// Statuses come from the client's price grid (red cell = sold). Prices follow the house cards.
+// Актуальные цены и статусы по прайсу СК «Хороший Дом» (обновлено по материалам Виолетты 08.12.2026).
 export const UNITS: Unit[] = [
   { id: "yv-tip1", estate: "yuzhnyy-veter", type: "Тип 1", area: 90, mansard: 55, plot: "3,8–4 сот.", price: 9_500_000, status: "sold", image: "14427918" },
   { id: "yv-tip4", estate: "yuzhnyy-veter", type: "Тип 4", area: 105, mansard: 67, plot: "3,8–4 сот.", price: 10_500_000, status: "sold", image: "14427920" },
   { id: "yv-tip5", estate: "yuzhnyy-veter", type: "Тип 5", area: 105, mansard: 67, plot: "3,8–4 сот.", price: 10_500_000, status: "sold", image: "14427948" },
   { id: "yv-tip5-v2", estate: "yuzhnyy-veter", type: "Тип 5 (В2)", area: 105, mansard: 67, plot: "3,8–4 сот.", price: 10_500_000, status: "sold", image: "14427965" },
-  { id: "yv-tip9", estate: "yuzhnyy-veter", type: "Тип 9", area: 145, mansard: 37, plot: "4,2 сот.", price: 12_500_000, status: "free", image: "13055538" },
-  { id: "yv-tip2-v3", estate: "yuzhnyy-veter", type: "Тип 2 (В3)", area: 90, mansard: 55, plot: "3,8–4 сот.", price: 10_000_000, status: "free", image: "14427983" },
+  { id: "yv-tip9", estate: "yuzhnyy-veter", type: "Тип 9", area: 145, mansard: 37, plot: "4,2 сот.", price: 12_500_000, status: "sold", image: "13055538" },
+  { id: "yv-tip2-v3", estate: "yuzhnyy-veter", type: "Тип 2 (В3)", area: 90, mansard: 55, plot: "3,8–4 сот.", price: 10_000_000, status: "sold", image: "14427983" },
 
   { id: "ka-tip1", estate: "kalina", type: "Тип 1", area: 90, mansard: 55, plot: "5 сот.", price: 9_300_000, status: "sold", image: "12042596" },
   { id: "ka-tip2", estate: "kalina", type: "Тип 2", area: 90, mansard: 55, plot: "4,5 сот.", price: 8_800_000, status: "sold", image: "12042798" },
@@ -288,25 +289,25 @@ export const UNITS: Unit[] = [
   { id: "ka-tip7", estate: "kalina", type: "Тип 7", area: 118, mansard: 76, plot: "6,6 сот.", price: 12_000_000, status: "sold", image: "14903460" },
   { id: "ka-tip6-v2", estate: "kalina", type: "Тип 6 (В2)", area: 110, mansard: 76, plot: "5,1 сот.", price: 11_250_000, status: "sold", image: "14903461" },
 
-  { id: "kr-tip3", estate: "krasnaya-39", type: "Тип 3", area: 105, mansard: 78, plot: "4,4 сот.", price: 15_000_000, status: "free", image: "12050446" },
-  { id: "kr-tip5-v2", estate: "krasnaya-39", type: "Тип 5 (В2)", area: 105, mansard: 67, plot: "4,9 сот.", price: 14_500_000, status: "free", image: "12050447" },
+  { id: "kr-tip3", estate: "krasnaya-39", type: "Тип 3", area: 105, mansard: 78, plot: "4 сот.", price: 13_500_000, status: "free", image: "12050446", note: "Акция до 31.12.2026 · ПЧО" },
+  { id: "kr-tip5-v2", estate: "krasnaya-39", type: "Тип 5 (В2)", area: 105, mansard: 67, plot: "4,9 сот.", price: 13_000_000, status: "reserved", image: "12050447", note: "Бронь · ПЧО" },
 
-  { id: "dr-tip10", estate: "druzhby-43", type: "Тип 10", area: 168, mansard: 48, plot: "4 сот.", price: 17_200_000, status: "free", image: "12050715" },
+  { id: "dr-tip10", estate: "druzhby-43", type: "Тип 10", area: 168, mansard: 48, plot: "4 сот.", price: 15_500_000, status: "free", image: "12050715", note: "Акция до 31.12.2026 · ПЧО" },
 
   { id: "di-tip1", estate: "dinskaya", type: "Тип 1", area: 90, mansard: 55, plot: "4,2–4,4 сот.", price: 8_800_000, status: "sold", image: "16420343" },
-  { id: "di-tip5", estate: "dinskaya", type: "Тип 5", area: 110.2, mansard: 55, plot: "4,2–4,4 сот.", price: 9_700_000, status: "free", image: "16420342" },
-  { id: "di-tip6", estate: "dinskaya", type: "Тип 6", area: 105, mansard: 67, plot: "4,2–4,4 сот.", price: 9_750_000, status: "sold", image: "16420346" },
-  { id: "di-tip2-v3", estate: "dinskaya", type: "Тип 2 (В3)", area: 90, plot: "4,2–4,4 сот.", price: 8_900_000, status: "sold", image: "16420347", note: "В шахматке цена 9 100 000 ₽ — уточнить" },
+  { id: "di-tip5", estate: "dinskaya", type: "Тип 5", area: 110, mansard: 67, plot: "4 сот.", price: 9_700_000, status: "free", image: "16420342", note: "Участок 11 · ПЧО" },
+  { id: "di-tip6", estate: "dinskaya", type: "Тип 6", area: 105, plot: "4,1 сот.", price: 9_760_000, status: "free", image: "16420346", note: "ул. Таманская, участок 1 · ПЧО" },
+  { id: "di-tip2-v3", estate: "dinskaya", type: "Тип 2 (В3)", area: 92.3, plot: "4 сот.", price: 8_900_000, status: "free", image: "16420347", note: "Участок 26 · ПЧО" },
   { id: "di-tip8", estate: "dinskaya", type: "Тип 8", area: 118, plot: "4,2–4,4 сот.", price: 11_000_000, status: "sold", image: "16420348" },
-  { id: "di-tip6-v2", estate: "dinskaya", type: "Тип 6 (В2)", area: 115, mansard: 76, plot: "4,2–4,4 сот.", price: 10_500_000, status: "free", image: "16420349" },
-  { id: "di-tip6-v3", estate: "dinskaya", type: "Тип 6 (В3)", area: 93.6, mansard: 55, plot: "4–4,5 сот.", price: 9_300_000, status: "free", image: "16420350" },
+  { id: "di-tip6-v2", estate: "dinskaya", type: "Тип 6 (В2)", area: 115, mansard: 76, plot: "4,2 сот.", price: 10_500_000, status: "free", image: "16420349", note: "Участок 5 · ПЧО · Можно материнский капитал в ПВ" },
+  { id: "di-tip6-v3", estate: "dinskaya", type: "Тип 6 (В3)", area: 93.6, mansard: 55, plot: "4 сот.", price: 9_300_000, status: "free", image: "16420350", note: "Участок 12 (9,3 млн) и участок 25 (95 м², 9,1 млн) · ПЧО" },
   { id: "di-tip11", estate: "dinskaya", type: "Тип 11", area: 94.2, mansard: 55, plot: "4,4 сот.", price: 8_900_000, status: "sold", image: "16420351" },
-  { id: "di-tip5-v3", estate: "dinskaya", type: "Тип 5 (В3)", area: 90.8, mansard: 55, plot: "4–4,5 сот.", price: 8_800_000, status: "free", image: "16420352" },
-  { id: "di-tip1-v2", estate: "dinskaya", type: "Тип 1 (В2)", area: 94.6, mansard: 55, plot: "4–4,5 сот.", price: 9_000_000, status: "free", image: "16420354" },
-  { id: "di-tip2-v5", estate: "dinskaya", type: "Тип 2 (В5)", area: 90, mansard: 55, plot: "4,2–4,4 сот.", price: 9_300_000, status: "free", image: "16420353" },
-  { id: "di-tip2-v4", estate: "dinskaya", type: "Тип 2 (В4)", area: 94.8, mansard: 55, plot: "4–4,5 сот.", price: 9_100_000, status: "free", image: "16420355", note: "С мансардой — 9 300 000 ₽" },
-  { id: "di-tip5-v4", estate: "dinskaya", type: "Тип 5 (В4)", area: 93.9, mansard: 55, plot: "4–4,5 сот.", price: 9_100_000, status: "free", image: "16420356", note: "В шахматке цена 9 000 000 ₽ — уточнить" },
-  { id: "di-tip12", estate: "dinskaya", type: "Тип 12", area: 85, plot: "4 сот.", price: 9_000_000, status: "free", image: "16420357" },
+  { id: "di-tip5-v3", estate: "dinskaya", type: "Тип 5 (В3)", area: 94.2, mansard: 55, plot: "4 сот.", price: 8_800_000, status: "free", image: "16420352", note: "Участок 18 свободен (уч. 17 — бронь) · ПЧО" },
+  { id: "di-tip1-v2", estate: "dinskaya", type: "Тип 1 (В2)", area: 94, plot: "4 сот.", price: 8_300_000, status: "free", image: "16420354", note: "Участок 28 (ЧО — 8,3 млн); ул. Таманская, уч. 6 (98 м²: ЧО 8,5 / ПЧО 9,0 млн)" },
+  { id: "di-tip2-v5", estate: "dinskaya", type: "Тип 2 (В5)", area: 91, plot: "4 сот.", price: 9_300_000, status: "free", image: "16420353", note: "ул. Таманская, участок 4 · ПЧО (фасад как Тип 6 В3, другая планировка)" },
+  { id: "di-tip2-v4", estate: "dinskaya", type: "Тип 2 (В4)", area: 96.4, plot: "4 сот.", price: 9_100_000, status: "free", image: "16420355", note: "Участок 27 (9,1 млн) и участок 22 фасадный (9,3 млн) · ПЧО" },
+  { id: "di-tip5-v4", estate: "dinskaya", type: "Тип 5 (В4)", area: 94, plot: "4 сот.", price: 8_700_000, status: "free", image: "16420356", note: "ул. 300-летия КВ, уч. 2 (ЧО 8,7 / ПЧО 9,2 млн); Таманская уч. 5 (8,8 / 9,3 млн); уч. 21 и 23 — бронь" },
+  { id: "di-tip12", estate: "dinskaya", type: "Тип 12", area: 85, plot: "4,1 сот.", price: 8_900_000, status: "free", image: "16420357", note: "ул. Таманская уч. 2–3 и ул. 300-летия КВ уч. 1 (ЧО 8,9 / ПЧО 9,4 млн)" },
 ];
 
 /* ---------- helpers ---------- */

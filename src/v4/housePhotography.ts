@@ -30,7 +30,14 @@ const type2: HouseFrame[] = [
   ...interiorFrames,
 ]
 
+const type2v5: HouseFrame[] = [
+  { src: '/v4/houses/type6v3-front.webp', alt: 'Одноэтажный кирпичный дом «Тип 2 (В5)» (фасад аналогичен «Тип 6 (В3)», другая планировка)', caption: 'Реальное фото фасада · Проект «Тип 2 (В5)»' },
+  { src: '/v4/img/slide-tip-2.webp', alt: 'Кирпичный дом «Тип 2» с мансардным окном, воротами и благоустроенным двором', caption: 'Визуализация · Проект «Тип 2 (В5)»' },
+  ...interiorFrames,
+]
+
 const type3: HouseFrame[] = [
+  { src: '/v4/houses/tip3-real.webp', alt: 'Готовый одноэтажный кирпичный дом «Тип 3» на ул. Красная, 39 в Новой Адыгее', caption: 'Реальное фото · Проект «Тип 3» (ул. Красная, 39)' },
   { src: '/v4/img/slide-tip-3.webp', alt: 'Кирпичный дом «Тип 3» с баварской кладкой и ухоженным двором', caption: 'Визуализация · Проект «Тип 3»' },
   ...interiorFrames,
 ]
@@ -66,7 +73,7 @@ const photosByCode: Record<string, HouseFrame[]> = {
   'di-tam-6-tip1-v2': type1,
   'di-26-tip2-v3': type2,
   'di-tip2-v4': type2,
-  'di-tip2-v5': type2,
+  'di-tip2-v5': type2v5,
   'di-22-tip2-v4': type2,
   'kr-tip3': type3,
   'di-tip5': type5,
