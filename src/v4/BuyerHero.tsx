@@ -12,7 +12,7 @@ type BuyerHeroProps = {
   atmosphere?: 'dawn' | 'clean' | null
 }
 
-/** The day and night treatments share one photograph so the roof and windows stay registered. */
+/** Sunlit morning hero with real parallax-separated swaying maple & walnut foliage over clean sky. */
 export default function BuyerHero({
   phone,
   priceFrom,
@@ -51,32 +51,23 @@ export default function BuyerHero({
           <picture>
             <source media="(max-width: 700px)" srcSet={mobileSrc} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={desktopSrc} width="1920" height="1080" alt="Готовый кирпичный дом с зелёным участком и садом на рассвете" fetchPriority="high" />
+            <img className="buyer-hero__base" src={desktopSrc} width="1920" height="1080" alt="Готовый кирпичный дом с зелёным участком и садом в утреннем солнце" fetchPriority="high" />
           </picture>
-          {!isClean && (
-            <>
-              <div className="buyer-hero__night" aria-hidden="true" />
-              <div className="buyer-hero__sunrise" aria-hidden="true" />
-              {!hasCustomImage && (
-                <div className="buyer-hero__windows" aria-hidden="true">
-                  <i className="bh-win bh-win--dormer" />
-                  <i className="bh-win bh-win--corner-l" />
-                  <i className="bh-win bh-win--corner-r" />
-                  <i className="bh-win bh-win--left-1" />
-                  <i className="bh-win bh-win--left-2" />
-                  <i className="bh-win bh-win--left-3" />
-                  <i className="bh-win bh-win--porch" />
-                  <i className="bh-win bh-win--transom" />
-                  <i className="bh-win bh-win--porch-lamp" />
-                  <span className="bh-win-spill" />
-                </div>
-              )}
-            </>
+          {!hasCustomImage && (
+            <div className="buyer-hero__canopy" aria-hidden="true">
+              <div className="buyer-hero__bough buyer-hero__bough--left">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/design/hero-leaves-left.webp" width="800" height="580" alt="" decoding="async" />
+              </div>
+              <div className="buyer-hero__bough buyer-hero__bough--right">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/design/hero-leaves-right.webp" width="800" height="600" alt="" decoding="async" />
+              </div>
+            </div>
           )}
+          {!isClean && <div className="buyer-hero__sunlight" aria-hidden="true" />}
         </div>
-        {!isClean && <div className="buyer-hero__mist" aria-hidden="true" />}
       </div>
-      {!isClean && <div className="buyer-hero__stars" aria-hidden="true"><i /></div>}
       <div className="buyer-hero__veil" aria-hidden="true" />
       <header className="buyer-hero__nav">
         <a href="/v4" className="buyer-hero__brand" aria-label="Хороший дом — главная">

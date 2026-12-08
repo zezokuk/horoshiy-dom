@@ -8,10 +8,9 @@
   max-height: 1100px;
   overflow: hidden;
   color: var(--hero-white);
-  background: #0a162c;
+  background: #6c97c4;
 }
 .buyer-hero__landscape,
-.buyer-hero__stars,
 .buyer-hero__veil { position: absolute; inset: 0; pointer-events: none; }
 .buyer-hero__landscape { container-type: size; overflow: hidden; }
 .buyer-hero__image {
@@ -21,227 +20,86 @@
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
+  animation: buyer-settle 2.4s cubic-bezier(.22, 1, .36, 1) both;
 }
 .buyer-hero__image picture,
-.buyer-hero__image img {
+.buyer-hero__base {
   display: block;
   width: 100%;
   height: 100%;
 }
-.buyer-hero__image img {
-  filter: contrast(1.03) saturate(1.06);
-}
 
-/* 1. Синий сумеречный час (как на ночном референсе: сочное кобальтовое небо, тёплый абрикосовый горизонт, живой кирпич) — полностью уходит в чистое утро */
-.buyer-hero__night {
+/* Живые ветки клёна (слева) и грецкого ореха (справа), аккуратно отделённые от неба с многофазным органичным покачиванием */
+.buyer-hero__canopy {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(1.5px 1.5px at 18% 14%, rgba(255, 255, 255, .85) 55%, transparent),
-    radial-gradient(1.2px 1.2px at 29% 22%, rgba(255, 250, 235, .72) 55%, transparent),
-    radial-gradient(1.7px 1.7px at 41% 11%, rgba(255, 248, 228, .86) 55%, transparent),
-    radial-gradient(1.2px 1.2px at 52% 18%, rgba(255, 255, 255, .78) 55%, transparent),
-    radial-gradient(1.6px 1.6px at 64% 10%, rgba(255, 252, 240, .84) 55%, transparent),
-    radial-gradient(1.2px 1.2px at 76% 19%, rgba(255, 255, 255, .76) 55%, transparent),
-    radial-gradient(1.5px 1.5px at 85% 13%, rgba(255, 248, 226, .82) 55%, transparent),
-    /* Тёплая закатно-предрассветная полоса на горизонте слева и справа */
-    radial-gradient(46% 22% at 14% 58%, rgba(238, 156, 84, .52) 0%, rgba(218, 130, 72, .20) 56%, transparent 86%),
-    radial-gradient(38% 18% at 86% 60%, rgba(232, 150, 82, .44) 0%, rgba(206, 122, 70, .16) 58%, transparent 86%),
-    /* Глубокий кобальтово-синий сумеречный градиент неба, оставляющий фактуру кирпича и газона живой */
-    linear-gradient(180deg,
-      rgba(2, 52, 108, .90) 0%,
-      rgba(10, 76, 132, .80) 26%,
-      rgba(26, 88, 130, .60) 44%,
-      rgba(36, 70, 96, .40) 56%,
-      rgba(16, 36, 58, .52) 74%,
-      rgba(9, 22, 38, .70) 100%);
-  animation: buyer-dawn 6.0s 2.2s cubic-bezier(.42, 0, .2, 1) both;
-}
-.buyer-hero__night::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: multiply;
-  background: linear-gradient(180deg,
-    rgba(6, 58, 118, .68) 0%,
-    rgba(16, 76, 128, .48) 38%,
-    rgba(28, 56, 82, .34) 64%,
-    rgba(12, 28, 46, .52) 100%);
-}
-
-/* 2. Тёплый ламповый свет в окнах дома и фонарь в потолке крыльца (прозрачный screen-свет, не перекрывающий реальные рамы) */
-.buyer-hero__windows {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  animation: buyer-windows 6.0s 2.2s cubic-bezier(.42, 0, .2, 1) both;
-}
-.buyer-hero__windows .bh-win {
-  position: absolute;
-  border-radius: 2px;
-  filter: blur(1.4px);
-}
-.buyer-hero__windows .bh-win--dormer {
-  left: 34.5%;
-  top: 49.2%;
-  width: 2.05%;
-  height: 7.1%;
-  background: radial-gradient(84% 78% at 50% 62%, rgba(255, 240, 196, .92) 0%, rgba(255, 186, 94, .68) 54%, rgba(214, 116, 38, .28) 100%);
-  box-shadow: 0 0 14px 3px rgba(255, 186, 92, .38);
-}
-.buyer-hero__windows .bh-win--corner-l {
-  left: 41.1%;
-  top: 64.0%;
-  width: 3.85%;
-  height: 22.4%;
-  background: radial-gradient(88% 76% at 54% 64%, rgba(255, 242, 202, .94) 0%, rgba(255, 192, 98, .72) 50%, rgba(220, 124, 42, .34) 90%, transparent 100%);
-  box-shadow: 0 0 22px 5px rgba(255, 192, 102, .42), 0 0 48px 12px rgba(255, 168, 72, .18);
-}
-.buyer-hero__windows .bh-win--corner-r {
-  left: 45.8%;
-  top: 64.2%;
-  width: 2.4%;
-  height: 21.9%;
-  background: radial-gradient(88% 76% at 46% 64%, rgba(255, 238, 194, .88) 0%, rgba(255, 184, 92, .66) 52%, rgba(212, 118, 40, .28) 92%, transparent 100%);
-  box-shadow: 0 0 18px 4px rgba(255, 186, 94, .36);
-}
-.buyer-hero__windows .bh-win--left-1 {
-  left: 36.7%;
-  top: 65.2%;
-  width: 1.35%;
-  height: 19.1%;
-  background: radial-gradient(88% 75% at 50% 64%, rgba(255, 238, 192, .86) 0%, rgba(255, 182, 90, .62) 54%, rgba(210, 114, 38, .24) 100%);
-  box-shadow: 0 0 14px 3px rgba(255, 184, 92, .32);
-}
-.buyer-hero__windows .bh-win--left-2 {
-  left: 32.6%;
-  top: 66.0%;
-  width: 1.25%;
-  height: 17.3%;
-  background: radial-gradient(88% 75% at 50% 64%, rgba(255, 234, 186, .80) 0%, rgba(255, 178, 86, .56) 56%, rgba(204, 108, 36, .22) 100%);
-  box-shadow: 0 0 12px 2px rgba(255, 180, 88, .28);
-}
-.buyer-hero__windows .bh-win--left-3 {
-  left: 29.0%;
-  top: 66.4%;
-  width: 1.75%;
-  height: 15.7%;
-  background: radial-gradient(88% 75% at 50% 64%, rgba(255, 232, 182, .74) 0%, rgba(255, 174, 82, .50) 58%, rgba(196, 102, 34, .20) 100%);
-  box-shadow: 0 0 12px 2px rgba(255, 176, 84, .24);
-}
-.buyer-hero__windows .bh-win--porch {
-  left: 61.7%;
-  top: 65.7%;
-  width: 2.75%;
-  height: 17.7%;
-  background: radial-gradient(86% 76% at 50% 60%, rgba(255, 242, 200, .92) 0%, rgba(255, 190, 96, .70) 52%, rgba(218, 122, 42, .30) 100%);
-  box-shadow: 0 0 18px 4px rgba(255, 190, 98, .38);
-}
-.buyer-hero__windows .bh-win--transom {
-  left: 56.2%;
-  top: 66.1%;
-  width: 3.05%;
-  height: 1.8%;
-  background: radial-gradient(90% 80% at 50% 50%, rgba(255, 240, 196, .88) 0%, rgba(255, 186, 92, .62) 60%, rgba(214, 118, 40, .24) 100%);
-  box-shadow: 0 0 12px 3px rgba(255, 192, 98, .36);
-}
-/* Тёплый потолочный светильник под козырьком крыльца (как на ночном референсе) */
-.buyer-hero__windows .bh-win--porch-lamp {
-  left: 57.6%;
-  top: 61.0%;
-  width: 1.4%;
-  height: .95%;
-  border-radius: 50%;
-  filter: blur(1.8px);
-  background: radial-gradient(closest-side, rgba(255, 252, 238, .96) 0%, rgba(255, 220, 146, .72) 55%, transparent 100%);
-  box-shadow:
-    0 0 20px 8px rgba(255, 214, 134, .65),
-    0 24px 48px 18px rgba(255, 186, 94, .30);
-}
-.buyer-hero__windows .bh-win-spill {
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: screen;
-  background:
-    radial-gradient(10% 14% at 44.0% 78%, rgba(255, 188, 96, .28) 0%, transparent 78%),
-    radial-gradient(11% 14% at 58.6% 74%, rgba(255, 194, 108, .30) 0%, rgba(255, 174, 82, .10) 56%, transparent 82%),
-    radial-gradient(12% 7% at 57.5% 89%, rgba(255, 184, 94, .22) 0%, transparent 74%),
-    radial-gradient(4% 6% at 35.5% 53%, rgba(255, 186, 94, .18) 0%, transparent 82%);
-}
-
-/* Падающая звезда в глубоком синем небе над домом (как в версии Астры) */
-.buyer-hero__stars {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 40%, rgba(0, 0, 0, .16) 46%, transparent 50%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 40%, rgba(0, 0, 0, .16) 46%, transparent 50%);
 }
-.buyer-hero__stars i {
+.buyer-hero__bough {
   position: absolute;
-  width: clamp(68px, 8vw, 130px);
-  height: 1px;
-  top: 10%;
-  left: 76%;
-  transform-origin: left center;
-  background: linear-gradient(270deg, transparent, rgba(255, 246, 214, .92) 72%, #ffffff);
-  border-radius: 999px;
-  filter: drop-shadow(0 0 6px rgba(255, 232, 180, .85));
-  animation: buyer-star 2.1s .45s cubic-bezier(.25, .1, .25, 1) both;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
 }
-.buyer-hero__stars i::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  top: -1.6px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #fffdf5;
-  box-shadow: 0 0 12px 4px rgba(255, 238, 198, .9), 0 0 26px 8px rgba(255, 210, 140, .45);
+.buyer-hero__bough img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 18px rgba(24, 48, 22, .11));
+  will-change: transform;
 }
 
-/* 3. Мягкий золотистый всплеск рассвета слева при переходе от синих сумерек к чистому утру */
-.buyer-hero__sunrise {
+/* Левая кленовая крона: якорная точка за пределами верхнего левого края, вылет scale(1.04) исключает оголение кромки */
+.buyer-hero__bough--left {
+  left: -1.1%;
+  top: -1.4%;
+  width: 43.33%;
+  height: 55.85%;
+  transform-origin: 4% 2%;
+  animation: leaf-sway-left 9.6s ease-in-out infinite;
+}
+.buyer-hero__bough--left img {
+  transform-origin: 14% 8%;
+  animation: leaf-flutter-left 5.9s ease-in-out infinite;
+}
+
+/* Правая ореховая крона: реагирует на тот же утренний ветер чуть с задержкой и в собственном ритме */
+.buyer-hero__bough--right {
+  right: -1.1%;
+  top: -1.4%;
+  width: 43.33%;
+  height: 57.78%;
+  transform-origin: 96% 2%;
+  animation: leaf-sway-right 11.4s -3.2s ease-in-out infinite;
+}
+.buyer-hero__bough--right img {
+  transform-origin: 86% 8%;
+  animation: leaf-flutter-right 6.7s -1.4s ease-in-out infinite;
+}
+
+/* Деликатное дыхание золотого утреннего солнца сквозь листву клёна слева */
+.buyer-hero__sunlight {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mix-blend-mode: screen;
+  mix-blend-mode: soft-light;
   background:
-    radial-gradient(42% 36% at 15% 48%, rgba(255, 234, 174, .78) 0%, rgba(255, 184, 102, .40) 40%, rgba(226, 126, 86, .14) 68%, transparent 90%),
-    linear-gradient(108deg, rgba(255, 224, 154, .28) 0%, rgba(255, 196, 120, .10) 44%, transparent 72%);
-  animation: buyer-sunrise 5.6s 2.4s cubic-bezier(.42, 0, .2, 1) both;
+    radial-gradient(40% 38% at 10% 34%, rgba(255, 240, 186, .58) 0%, rgba(255, 214, 134, .22) 45%, transparent 82%),
+    linear-gradient(112deg, rgba(255, 236, 178, .22) 0%, rgba(255, 216, 146, .08) 38%, transparent 66%);
+  animation: buyer-sun-shimmer 7.6s ease-in-out infinite alternate;
 }
 
-/* 4. Едва заметное дыхание утреннего воздуха по дальнему горизонту (без тяжёлого тумана на доме) */
-.buyer-hero__mist {
-  position: absolute;
-  top: 48%;
-  bottom: 26%;
-  left: -8%;
-  right: -8%;
-  pointer-events: none;
-  filter: blur(22px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 35%, rgba(0, 0, 0, .45) 65%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 35%, rgba(0, 0, 0, .45) 65%, transparent 100%);
-  background:
-    radial-gradient(28% 58% at 14% 55%, rgba(255, 238, 202, .34) 0%, transparent 78%),
-    radial-gradient(26% 52% at 88% 55%, rgba(240, 238, 230, .26) 0%, transparent 78%);
-  animation:
-    buyer-mist-in 5.2s 3.2s ease-out both,
-    buyer-mist-a 34s 3.2s ease-in-out infinite alternate;
-}
-
-/* 5. Чистая избирательная вуаль: держит контраст только у шапки/заголовка сверху и у подвала снизу, оставляя сам дом и сад на 100% чистыми */
+/* Избирательная небесно-лесная вуаль: держит эталонную читаемость текста сверху и снизу, не приглушая сочный дом и зелень в центре */
 .buyer-hero__veil {
   background: linear-gradient(180deg,
-    rgba(7, 22, 40, .56) 0%,
-    rgba(10, 26, 44, .28) 22%,
-    rgba(12, 26, 38, .05) 36%,
+    rgba(16, 42, 72, .42) 0%,
+    rgba(22, 52, 84, .18) 19%,
+    rgba(24, 54, 82, .04) 34%,
     transparent 44%,
     transparent 74%,
-    rgba(8, 20, 14, .42) 88%,
-    rgba(6, 16, 10, .78) 100%);
+    rgba(10, 24, 14, .34) 88%,
+    rgba(7, 18, 10, .70) 100%);
 }
 .buyer-hero__nav,
 .buyer-hero__foot {
@@ -253,14 +111,16 @@
   justify-content: space-between;
   gap: 20px;
   font-family: var(--f-ui);
+  z-index: 2;
 }
 .buyer-hero__nav {
   top: 0;
   height: 81px;
-  border-bottom: 1px solid #fff9e84a;
+  border-bottom: 1px solid #fff9e84d;
   color: var(--hero-white);
   font-size: 14px;
   font-weight: 500;
+  text-shadow: 0 1px 12px rgba(12, 34, 58, .35);
 }
 .buyer-hero__nav nav { display: flex; gap: clamp(18px, 2.6vw, 42px); }
 .buyer-hero__nav a {
@@ -279,41 +139,40 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid #fffaf080;
-  background: #12201f55;
+  border: 1px solid #fffaf08c;
+  background: rgba(16, 40, 62, .36);
+  backdrop-filter: blur(8px);
   color: var(--hero-white);
   font-size: 16px;
   cursor: pointer;
 }
-.buyer-hero__brand img { display: block; width: 86px; height: auto; }
+.buyer-hero__brand img { display: block; width: 86px; height: auto; filter: drop-shadow(0 2px 10px rgba(12, 34, 58, .32)); }
 .v4 .buyer-hero__title {
   position: absolute;
   margin: 0;
   left: var(--hero-gutter);
   right: var(--hero-gutter);
-  top: max(102px, 13.5%);
+  top: max(100px, 13.5%);
+  z-index: 2;
   color: var(--hero-white);
   font: 500 clamp(76px, min(13.2vw, 18.8svh), 196px)/.94 var(--f-emo);
   text-align: center;
   text-transform: none;
   letter-spacing: -.02em;
-  text-shadow: 0 6px 42px rgba(6, 14, 28, .55);
-  animation: buyer-title 1.25s .15s cubic-bezier(.19,.75,.2,1) both;
+  text-shadow:
+    0 4px 36px rgba(14, 38, 66, .42),
+    0 1px 12px rgba(14, 38, 66, .24);
+  animation: buyer-title 1.15s .1s cubic-bezier(.19,.75,.2,1) both;
 }
 .v4 .buyer-hero__title em { font-weight: 500; font-style: italic; color: inherit; }
-html.no-motion .buyer-hero * { animation: none !important; }
-html.no-motion .buyer-hero__night,
-html.no-motion .buyer-hero__sunrise,
-html.no-motion .buyer-hero__stars,
-html.no-motion .buyer-hero__windows,
-html.no-motion .buyer-hero__mist { display: none; }
+html.no-motion .buyer-hero * { animation: none !important; transition: none !important; }
 .buyer-hero__foot { bottom: max(32px, 5.1%); align-items: flex-end; }
 .buyer-hero__foot p {
   color: var(--hero-white);
   font: 400 clamp(17px, 1.55vw, 24px)/1.32 var(--f-ui);
   letter-spacing: -.025em;
   margin: 0;
-  text-shadow: 0 2px 18px rgba(8, 18, 14, .45);
+  text-shadow: 0 2px 18px rgba(8, 20, 12, .52);
 }
 .buyer-hero__foot p span { white-space: nowrap; }
 .v4 .buyer-hero__action {
@@ -328,46 +187,68 @@ html.no-motion .buyer-hero__mist { display: none; }
   border-radius: 40px;
   text-decoration: none;
   font: 600 16px/1 var(--f-ui);
-  transition: background .2s ease, transform .2s ease;
+  box-shadow: 0 8px 28px rgba(8, 22, 14, .22);
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 .buyer-hero__action span { display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid #b4bca9; border-radius: 50%; font: 400 23px/1 var(--f-ui); }
-.v4 .buyer-hero__action:hover { background: #e5edcf; transform: translateY(-2px); }
+.v4 .buyer-hero__action:hover { background: #e5edcf; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(8, 22, 14, .28); }
 .v4 .buyer-hero a:focus-visible, .v4 .buyer-hero button:focus-visible { outline: 3px solid #ffdb8c; outline-offset: 3px; }
-@keyframes buyer-title { from { opacity: 0; translate: 0 .15em; } to { opacity: 1; translate: 0 0; } }
-@keyframes buyer-dawn {
-  0%, 16% { opacity: 1; }
-  100% { opacity: 0; }
+
+@keyframes buyer-title {
+  from { opacity: 0; translate: 0 .14em; }
+  to { opacity: 1; translate: 0 0; }
 }
-@keyframes buyer-windows {
-  0%, 28% { opacity: .88; }
-  100% { opacity: 0; }
+@keyframes buyer-settle {
+  from { transform: translateX(-50%) scale(1.035); }
+  to { transform: translateX(-50%) scale(1); }
 }
-@keyframes buyer-sunrise {
-  0%, 100% { opacity: 0; }
-  47% { opacity: .56; }
+/* Органичное порывистое покачивание левой кленовой ветки (натуральный ритм ветра с паузами) */
+@keyframes leaf-sway-left {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  22%      { transform: rotate(1.75deg) translate3d(0.45%, 0.35%, 0); }
+  41%      { transform: rotate(0.42deg) translate3d(0.12%, 0.08%, 0); }
+  64%      { transform: rotate(-1.35deg) translate3d(-0.32%, -0.22%, 0); }
+  82%      { transform: rotate(0.88deg) translate3d(0.24%, 0.16%, 0); }
 }
-@keyframes buyer-star {
-  0% { opacity: 0; transform: rotate(-42deg) translateX(0) scaleX(.2); }
-  22% { opacity: .82; }
-  76% { opacity: .72; }
-  100% { opacity: 0; transform: rotate(-42deg) translateX(-23vw) scaleX(1); }
+@keyframes leaf-flutter-left {
+  0%, 100% { transform: skewX(0deg) skewY(0deg) scale(1); }
+  30%      { transform: skewX(-0.75deg) skewY(0.45deg) scale(1.008, .995); }
+  58%      { transform: skewX(0.55deg) skewY(-0.35deg) scale(.996, 1.006); }
+  84%      { transform: skewX(-0.38deg) skewY(0.22deg) scale(1.004, .998); }
 }
-@keyframes buyer-mist-in {
-  0% { opacity: 0; }
-  100% { opacity: .45; }
+/* Правая ореховая крона: мягкая упругая реакция с иным периодом (не синхронизируется с левой) */
+@keyframes leaf-sway-right {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  26%      { transform: rotate(-1.55deg) translate3d(0.32%, 0.30%, 0); }
+  48%      { transform: rotate(1.05deg) translate3d(-0.24%, -0.18%, 0); }
+  73%      { transform: rotate(-0.92deg) translate3d(0.18%, 0.22%, 0); }
 }
-@keyframes buyer-mist-a {
-  0% { transform: translate3d(-3%, 0, 0); }
-  100% { transform: translate3d(3%, 0, 0); }
+@keyframes leaf-flutter-right {
+  0%, 100% { transform: skewX(0deg) skewY(0deg) scale(1); }
+  28%      { transform: skewX(0.72deg) skewY(-0.42deg) scale(1.007, .996); }
+  62%      { transform: skewX(-0.58deg) skewY(0.36deg) scale(.996, 1.007); }
 }
+@keyframes buyer-sun-shimmer {
+  0%   { opacity: .48; transform: scale(1); }
+  50%  { opacity: .82; transform: scale(1.025); }
+  100% { opacity: .60; transform: scale(1.01); }
+}
+
 @media (max-width: 760px) {
-  .v4 .buyer-hero { height: 89svh; min-height: 515px; max-height: 840px; background: #0a162c; }
+  .v4 .buyer-hero { height: 89svh; min-height: 515px; max-height: 840px; background: #5689bf; }
   .buyer-hero__nav { height: 66px; font-size: 13px; }
   .buyer-hero__brand img { width: 70px; }
   .buyer-hero__nav nav { display: none; }
   .buyer-hero__menu-btn { display: grid; }
-  .buyer-hero__veil { background: linear-gradient(180deg, rgba(6, 16, 28, .72) 0%, rgba(10, 22, 32, .36) 28%, transparent 50%, transparent 66%, rgba(8, 20, 13, .76) 100%); }
-  .v4 .buyer-hero__title { top: 15%; font-size: clamp(66px, 14.2vw, 105px); }
+  .buyer-hero__veil {
+    background: linear-gradient(180deg,
+      rgba(12, 36, 62, .52) 0%,
+      rgba(18, 46, 74, .20) 19%,
+      transparent 40%,
+      transparent 68%,
+      rgba(8, 20, 12, .72) 100%);
+  }
+  .v4 .buyer-hero__title { top: 15.5%; font-size: clamp(66px, 14.2vw, 105px); }
   .buyer-hero__foot { align-items: flex-start; flex-direction: column; gap: 17px; bottom: 24px; }
   .buyer-hero__foot p { font-size: 16px; }
   .v4 .buyer-hero__action { min-height: 47px; font-size: 14px; padding: 6px 7px 6px 19px; gap: 18px; }
@@ -381,29 +262,37 @@ html.no-motion .buyer-hero__mist { display: none; }
     left: 0;
     transform: none;
     aspect-ratio: auto;
+    animation: none;
   }
-  .buyer-hero__image img {
+  .buyer-hero__base {
     object-fit: cover;
     object-position: center bottom;
   }
-  .buyer-hero__windows { display: none; }
+  /* Деликатное обрамление покачивающимися ветками по верхним углам мобильного экрана */
+  .buyer-hero__bough--left {
+    left: -14%;
+    top: -3%;
+    width: 62%;
+    height: auto;
+    aspect-ratio: 800 / 580;
+    opacity: .92;
+  }
+  .buyer-hero__bough--right {
+    right: -14%;
+    top: -3%;
+    width: 62%;
+    height: auto;
+    aspect-ratio: 800 / 600;
+    opacity: .92;
+  }
 }
 @media (max-width: 370px) { .v4 .buyer-hero__title { font-size: 16.5vw; } }
 @media (prefers-reduced-motion: reduce) {
   .buyer-hero *, .buyer-hero *::after { animation: none !important; transition: none !important; }
-  .buyer-hero__night,
-  .buyer-hero__sunrise,
-  .buyer-hero__stars,
-  .buyer-hero__windows,
-  .buyer-hero__mist { display: none; }
 }
-.v4 .buyer-hero--clean .buyer-hero__night,
-.v4 .buyer-hero--clean .buyer-hero__windows,
-.v4 .buyer-hero--clean .buyer-hero__stars,
-.v4 .buyer-hero--clean .buyer-hero__sunrise,
-.v4 .buyer-hero--clean .buyer-hero__mist {
+.v4 .buyer-hero--clean .buyer-hero__sunlight {
   display: none;
 }
 .v4 .buyer-hero--clean .buyer-hero__veil {
-  background: linear-gradient(180deg, rgba(16, 26, 20, .54) 0%, rgba(16, 26, 20, .14) 36%, transparent 56%, rgba(14, 24, 18, .66) 100%);
+  background: linear-gradient(180deg, rgba(16, 40, 68, .38) 0%, rgba(16, 40, 68, .12) 28%, transparent 48%, transparent 74%, rgba(10, 24, 14, .64) 100%);
 }
