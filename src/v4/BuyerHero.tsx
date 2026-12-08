@@ -55,7 +55,7 @@ export default function BuyerHero({
           </picture>
           {!isClean && (
             <>
-              <div className="buyer-hero__predawn" aria-hidden="true" />
+              <div className="buyer-hero__night" aria-hidden="true" />
               <div className="buyer-hero__sunrise" aria-hidden="true" />
               {!hasCustomImage && (
                 <div className="buyer-hero__windows" aria-hidden="true">
@@ -67,6 +67,7 @@ export default function BuyerHero({
                   <i className="bh-win bh-win--left-3" />
                   <i className="bh-win bh-win--porch" />
                   <i className="bh-win bh-win--transom" />
+                  <i className="bh-win bh-win--porch-lamp" />
                   <span className="bh-win-spill" />
                 </div>
               )}
@@ -75,6 +76,7 @@ export default function BuyerHero({
         </div>
         {!isClean && <div className="buyer-hero__mist" aria-hidden="true" />}
       </div>
+      {!isClean && <div className="buyer-hero__stars" aria-hidden="true"><i /></div>}
       <div className="buyer-hero__veil" aria-hidden="true" />
       <header className="buyer-hero__nav">
         <a href="/v4" className="buyer-hero__brand" aria-label="Хороший дом — главная">
