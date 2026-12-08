@@ -23,8 +23,8 @@ export default function BuyerHero({
 }: BuyerHeroProps) {
   const scene = useRef<HTMLElement>(null)
   const isClean = atmosphere === 'clean'
-  const desktopSrc = heroImage || '/design/hero-2b-morning.webp'
-  const mobileSrc = heroMobileImage || heroImage || '/design/hero-2b-morning-phone.webp'
+  const desktopSrc = heroImage || '/design/hero-house-morning.webp'
+  const mobileSrc = heroMobileImage || heroImage || '/design/hero-house-morning-phone.webp'
   const hasCustomImage = Boolean(heroImage)
   useEffect(() => {
     const el = scene.current
@@ -51,7 +51,7 @@ export default function BuyerHero({
           <picture>
             <source media="(max-width: 700px)" srcSet={mobileSrc} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={desktopSrc} width="1920" height="1080" alt="Улица готовых кирпичных домов с участками на рассвете" fetchPriority="high" />
+            <img src={desktopSrc} width="1920" height="1080" alt="Готовый кирпичный дом с зелёным участком и садом на рассвете" fetchPriority="high" />
           </picture>
           {!isClean && (
             <>
@@ -59,9 +59,14 @@ export default function BuyerHero({
               <div className="buyer-hero__sunrise" aria-hidden="true" />
               {!hasCustomImage && (
                 <div className="buyer-hero__windows" aria-hidden="true">
-                  <i className="bh-win bh-win--gable" />
                   <i className="bh-win bh-win--dormer" />
-                  <i className="bh-win bh-win--right" />
+                  <i className="bh-win bh-win--corner-l" />
+                  <i className="bh-win bh-win--corner-r" />
+                  <i className="bh-win bh-win--left-1" />
+                  <i className="bh-win bh-win--left-2" />
+                  <i className="bh-win bh-win--left-3" />
+                  <i className="bh-win bh-win--porch" />
+                  <i className="bh-win bh-win--transom" />
                   <span className="bh-win-spill" />
                 </div>
               )}
