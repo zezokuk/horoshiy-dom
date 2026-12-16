@@ -12,6 +12,6 @@ export default async function LegalLayout({ children }: { children: ReactNode })
       <a className="v4-legal__back" href="/v4">← На главную</a>
       {children}
     </main>
-    <V4Footer since={company.since} phone={company.phone} />
+    <V4Footer since={company.since} phone={company.phone} bookingHref="/v4#evf-form" />
   </div>
 }

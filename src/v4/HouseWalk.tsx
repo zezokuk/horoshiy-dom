@@ -6,20 +6,20 @@ import './houseWalk.css'
 const media = '/v4/walk/threshold'
 const portraitFrame = '(max-width: 640px) and (max-aspect-ratio: 63/100)'
 const chapters = [
-  { name: 'Крыльцо', note: 'Кирпичная кладка и тёплый навес у входа', start: 0, image: media + '-poster.webp', portrait: media + '-poster-phone.webp' },
+  { name: 'Крыльцо', note: 'Кирпичная кладка и тёплый навес у входа', start: 0, image: '/v4/houses/v6/tip-5/tip-5--01-facade.webp', portrait: media + '-poster-phone.webp' },
   { name: 'Холл', note: 'Свободный вход и место под гардеробную', start: 5.4, image: '/v4/img/in-hall.webp', portrait: '/v4/img/in-hall-phone.webp' },
-  { name: 'Кухня-гостиная', note: 'Панорамный свет для больших семейных ужинов', start: 10.4, image: '/v4/img/in-kitchen.webp', portrait: '/v4/img/in-kitchen-phone.webp' },
-  { name: 'Терраса', note: 'Шаг из гостиной прямо в собственный сад', start: 15.2, image: '/v4/img/in-terrace.webp', portrait: '/v4/img/in-terrace-phone.webp' },
+  { name: 'Кухня-гостиная', note: 'Панорамный свет для больших семейных ужинов', start: 10.4, image: '/v4/houses/v6/tip-5/tip-5--05-interior.webp', portrait: '/v4/houses/v6/tip-5/tip-5--05-interior.webp' },
+  { name: 'Терраса', note: 'Шаг из гостиной прямо в собственный сад', start: 15.2, image: '/v4/houses/v6/tip-5/tip-5--04-yard.webp', portrait: '/v4/houses/v6/tip-5/tip-5--04-yard.webp' },
 ]
 const filmLength = 17.067
 const timestamp = (seconds: number) => new Date(Math.max(0, seconds) * 1000).toISOString().slice(14, 19)
 
 const ROUTE_WAYPOINTS = [
-  { p: 0, x: 35, y: 92, angle: -25 },
-  { p: 0.316, x: 44, y: 52, angle: 0 },
-  { p: 0.609, x: 104, y: 52, angle: 78 },
-  { p: 0.89, x: 154, y: 60, angle: 90 },
-  { p: 1, x: 158, y: 60, angle: 90 },
+  { p: 0, x: 90, y: 108, angle: 0 },
+  { p: 0.316, x: 90, y: 74, angle: -42 },
+  { p: 0.609, x: 58, y: 40, angle: 48 },
+  { p: 0.89, x: 112, y: 21, angle: 85 },
+  { p: 1, x: 118, y: 21, angle: 85 },
 ]
 
 function cameraPose(progress: number) {
@@ -182,33 +182,30 @@ export function HouseWalk({ href, linkText, areas }: { href: string; linkText: s
           <span>План маршрута</span>
           <b>{current.name}</b>
         </div>
-        <svg viewBox="0 0 180 116" role="img" aria-label="Схема: крыльцо, холл, кухня-гостиная, терраса">
-          {/* Внешний контур дома */}
-          <rect x="14" y="14" width="128" height="68" rx="4" className="hw-map-shell" />
-          {/* Спальни (фоновые зоны) */}
-          <rect x="18" y="18" width="48" height="18" rx="2" className="hw-map-muted" />
-          <rect x="70" y="18" width="42" height="18" rx="2" className="hw-map-muted" />
+        <svg viewBox="0 0 180 124" role="img" aria-label="Схема планировки Тип 5: крыльцо, прихожая, кухня-гостиная, терраса">
+          {/* Реальный 2D-чертёж Тип 5 в качестве подложки */}
+          <image href="/v4/houses/v6/tip-5/tip-5--plan-2d.webp" x="6" y="3" width="168" height="118" preserveAspectRatio="xMidYMid meet" className="hw-map-plan" />
 
-          {/* 4 кликабельные зоны маршрута */}
+          {/* 4 кликабельные зоны маршрута поверх комнат Тип 5 */}
           <g className={chapter === 0 ? 'hw-map-room is-active' : 'hw-map-room'} onClick={() => seek(0)}>
-            <rect x="18" y="82" width="38" height="24" rx="2" />
-            <text x="37" y="97">Крыльцо</text>
+            <rect x="72" y="96" width="36" height="22" rx="3" />
+            <text x="90" y="110">Крыльцо</text>
           </g>
           <g className={chapter === 1 ? 'hw-map-room is-active' : 'hw-map-room'} onClick={() => seek(1)}>
-            <rect x="18" y="40" width="48" height="38" rx="2" />
-            <text x="42" y="62">Холл</text>
+            <rect x="72" y="61" width="38" height="26" rx="3" />
+            <text x="91" y="77">Холл</text>
           </g>
           <g className={chapter === 2 ? 'hw-map-room is-active' : 'hw-map-room'} onClick={() => seek(2)}>
-            <rect x="70" y="40" width="68" height="38" rx="2" />
-            <text x="104" y="62">Гостиная</text>
+            <rect x="34" y="18" width="44" height="44" rx="3" />
+            <text x="56" y="42">Гостиная</text>
           </g>
           <g className={chapter === 3 ? 'hw-map-room is-active' : 'hw-map-room'} onClick={() => seek(3)}>
-            <rect x="142" y="28" width="28" height="54" rx="2" />
-            <text x="156" y="57">Сад</text>
+            <rect x="82" y="9" width="54" height="24" rx="3" />
+            <text x="109" y="24">Терраса</text>
           </g>
 
           {/* Линия маршрута и текущая камера */}
-          <path d="M 35 92 L 44 52 L 104 52 L 154 60" className="hw-map-path" />
+          <path d="M 90 108 L 90 74 L 58 40 L 112 21" className="hw-map-path" />
           <g className="house-walk__cam" transform={`translate(${pose.x.toFixed(1)}, ${pose.y.toFixed(1)}) rotate(${pose.angle.toFixed(1)})`}>
             <path d="M 0 0 L -9 -22 A 24 24 0 0 1 9 -22 Z" className="hw-map-cone" />
             <circle cx="0" cy="0" r="4.5" className="hw-map-dot" />

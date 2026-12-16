@@ -40,14 +40,14 @@ async function run(browser, tag, opts) {
 
   // Первый экран ведёт к предложению конкретного дома.
   const home = await page.evaluate(() => ({
-    hasDawn: getComputedStyle(document.querySelector('.buyer-hero__predawn')).animationName.includes('buyer-dawn'),
-    hasSunrise: getComputedStyle(document.querySelector('.buyer-hero__sunrise')).animationName.includes('buyer-sunrise'),
-    hasMist: getComputedStyle(document.querySelector('.buyer-hero__mist')).animationName.includes('buyer-mist'),
+    hasLeftLeaf: getComputedStyle(document.querySelector('.buyer-hero__bough--left') || document.body).animationName.includes('leaf-sway-left'),
+    hasRightLeaf: getComputedStyle(document.querySelector('.buyer-hero__bough--right') || document.body).animationName.includes('leaf-sway-right'),
+    hasSunlight: Boolean(document.querySelector('.buyer-hero__sunlight')),
     next: document.querySelector('.buyer-hero').nextElementSibling?.id,
     bg: getComputedStyle(document.querySelector('.v3.v4')).backgroundColor,
     fits: document.documentElement.scrollWidth <= innerWidth,
   }))
-  if (!opts.reducedMotion) ok(`${tag}: на первом экране предрассветная дымка и восход`, home.hasDawn && home.hasSunrise && home.hasMist)
+  if (!opts.reducedMotion) ok(`${tag}: на первом экране утренний свет и качание листвы`, home.hasLeftLeaf && home.hasRightLeaf && home.hasSunlight)
   ok(`${tag}: после первого экрана сразу дома`, home.next === 'doma')
   ok(`${tag}: светлый фон и нет горизонтальной прокрутки`, home.bg === 'rgb(250, 249, 245)' && home.fits)
   if (SHOTS && !opts.reducedMotion) await page.screenshot({ path: `${SHOTS}/${tag}-01-hero.jpg`, quality: 75 })
@@ -212,12 +212,17 @@ async function run(browser, tag, opts) {
     await page.screenshot({ path: `${SHOTS}/${tag}-07b-dinskaya-types.jpg`, quality: 75, type: 'jpeg' })
   }
 
-  // 8c. Страница локации с 1 домом (/v4/poselok/krasnaya-39): без псевдо-генплана, сразу карточка готового дома
+  // 8c. Страница посёлка Красная 39: интерактивный генплан из 5 участков + клик по участку 2 открывает карточку дома
   const krRes = await page.goto(`${BASE}/v4/poselok/krasnaya-39`, { waitUntil: 'load', timeout: 60000 })
   await page.waitForTimeout(400)
+  const krPlots = await page.locator('#genplan .v4-gp__plot').count()
+  await page.locator('.v4-gp__plot[aria-label*="Участок 2"]').click({ force: true })
+  await page.waitForTimeout(350)
+  const krCardHref = await page.locator('.v4-gp__card a[href*="/v4/dom/"]').first().getAttribute('href').catch(() => '')
   ok(
-    `${tag}: /v4/poselok/krasnaya-39 без псевдо-генплана и с карточкой дома`,
-    krRes && krRes.status() === 200 && (await page.locator('#genplan').count()) === 0 && (await page.locator('#tipy-poselka .v4-etype-card').count()) >= 1,
+    `${tag}: /v4/poselok/krasnaya-39 интерактивный генплан 5 участков и шторка дома`,
+    krRes && krRes.status() === 200 && krPlots === 5 && /\/v4\/dom\/kr-tip3/.test(krCardHref || ''),
+    `plots=${krPlots} href=${krCardHref}`,
   )
 
   // 9. Все остальные страницы многостраничного сайта

@@ -356,7 +356,46 @@ export interface House {
   bathrooms?: number | null;
   features?: string[] | null;
   photo?: (number | null) | Media;
+  /**
+   * 1-й кадр — главное фото в каталоге, 2-й кадр — показывается при наведении мыши, все кадры — на странице дома. Если заполнено — заменяет встроенные фото.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        /**
+         * «Главный фасад», «Ракурс 3/4», «Со двора»
+         */
+        title?: string | null;
+        /**
+         * Необязательно — соберётся автоматически
+         */
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Примеры обустроенного заднего двора или интерьера White Box. На сайте всегда помечаются как пример.
+   */
+  lifestyleGallery?:
+    | {
+        image: number | Media;
+        /**
+         * «Ваш будущий задний двор»
+         */
+        title?: string | null;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   plan?: (number | null) | Media;
+  /**
+   * Вид сверху с мебелью без текста. Если пусто — берётся из проекта или встроенной базы.
+   */
+  plan3d?: (number | null) | Media;
+  /**
+   * Обязательно для рендеров (например Тип 12)
+   */
+  isRender?: boolean | null;
   /**
    * Как на слайде: «1 ребёнок» / «2 ребёнка» с первым взносом и кредитом от банка. Платёж считается сам по ставке и сроку из «Компания → Ипотека». Пусто — показываем общий расчёт
    */
@@ -401,7 +440,36 @@ export interface Project {
   bathrooms?: number | null;
   features?: string[] | null;
   photo?: (number | null) | Media;
+  /**
+   * 1-й кадр — обложка типа и каталога, 2-й кадр — смена ракурса при наведении, все — в карточках домов этого проекта (если не переопределено у конкретного дома).
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        /**
+         * «Главный фасад», «Ракурс 3/4», «Со двора»
+         */
+        title?: string | null;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Варианты обустроенного двора и кухни-гостиной для домов этого типа.
+   */
+  lifestyleGallery?:
+    | {
+        image: number | Media;
+        title?: string | null;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   plan?: (number | null) | Media;
+  /**
+   * Показывать бейдж «Визуализация проекта» на карточках
+   */
+  isRender?: boolean | null;
   /**
    * Вид сверху с мебелью, сделанный по планировке (промпт: «Промты/lark/план-в-рендер.md»). На сайте — вкладка «3D-вид» с подписями комнат и пометкой «мебель для примера»; чертёж остаётся второй вкладкой
    */
@@ -852,7 +920,25 @@ export interface HousesSelect<T extends boolean = true> {
   bathrooms?: T;
   features?: T;
   photo?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        caption?: T;
+        id?: T;
+      };
+  lifestyleGallery?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        caption?: T;
+        id?: T;
+      };
   plan?: T;
+  plan3d?: T;
+  isRender?: T;
   mortgagePlans?:
     | T
     | {
@@ -881,7 +967,24 @@ export interface ProjectsSelect<T extends boolean = true> {
   bathrooms?: T;
   features?: T;
   photo?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        caption?: T;
+        id?: T;
+      };
+  lifestyleGallery?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        caption?: T;
+        id?: T;
+      };
   plan?: T;
+  isRender?: T;
   render?: T;
   rooms?:
     | T

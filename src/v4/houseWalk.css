@@ -171,6 +171,11 @@ html.no-motion .house-walk__room { animation: none; }
   width: 100%;
   height: auto;
 }
+.hw-map-plan {
+  opacity: .34;
+  filter: invert(1) contrast(1.25);
+  pointer-events: none;
+}
 .hw-map-shell {
   fill: rgba(255, 250, 240, .05);
   stroke: rgba(255, 250, 240, .28);

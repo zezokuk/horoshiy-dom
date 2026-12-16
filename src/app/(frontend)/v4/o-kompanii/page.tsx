@@ -22,10 +22,10 @@ export const metadata: Metadata = {
 const SKIP = ['Не хуже особняков', 'Дом за 6 месяцев']
 
 const BUILT_GALLERY = [
-  { src: '/v4/houses/tip5-clean.webp', cap: 'Готовый дом в Динской (проект «Тип 5») · реальное фото' },
-  { src: '/v4/houses/vtoroy-svet.webp', cap: 'Проект со «вторым светом» · визуализация СК «Хороший дом»' },
-  { src: '/v4/houses/yuzhnyy-veter-real.webp', cap: 'Жилая улица в КП «Южный ветер» · дома построены и заселены' },
-  { src: '/v4/houses/tip10-clean.webp', cap: 'Двухэтажный дом по проекту «Тип 10» · ул. Дружбы, 43' },
+  { src: '/v4/houses/v6/tip-5/tip-5--01-facade.webp', cap: 'Готовый дом в Динской (проект «Тип 5») · реальное фото' },
+  { src: '/v4/houses/v6/tip-12/tip-12--01-facade.webp', cap: 'Визуализация проекта «Тип 12» со «вторым светом» · СК «Хороший дом»' },
+  { src: '/v4/estates/v6/yuzhnyy-veter.webp', cap: 'Жилая улица в КП «Южный ветер» · дома построены и заселены' },
+  { src: '/v4/houses/v6/druzhby-43/druzhby-43--01-facade.webp', cap: 'Двухэтажный дом по проекту «Тип 10» · ул. Дружбы, 43' },
 ] as const
 
 export default async function V4About() {
@@ -56,6 +56,42 @@ export default async function V4About() {
         <V4Motion />
         <V4PageHead eyebrow="О компании" ghost="2014" title="Строим дома" em={company.since ? `с ${company.since} года` : 'на своей земле'}
           lead="Начинали с одного таунхауса в 2014 году. Сегодня проектируем и строим целые коттеджные посёлки — только на собственной земле, с предчистовой отделкой White Box и понятной ценой." />
+
+        <section className="v3-sec v4-sec v4-about-film-sec" aria-label="Видео о компании">
+          <div className="v3-wrap v4-about-film">
+            <div className="v4-about-film__player" data-move="up">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/v4/video/company-story-poster.webp"
+                aria-label="Видеопрезентация строительной компании Хороший дом"
+              >
+                <source src="/v4/video/company-story.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div className="v4-about-film__copy" data-move="up">
+              <p className="v4-num">Видео о компании · 2 минуты</p>
+              <h2 className="v3-h2" data-move="lines">Как мы строим <em>посёлки целиком</em></h2>
+              <p className="v3-lead">
+                От выбора участка и планировки улицы до готовых кирпичных домов в предчистовой отделке White Box, в которые можно зайти и оценить качество своими глазами.
+              </p>
+              <ul className="v4-about-film__list">
+                <li>Собственная земля ИЖС, дороги и подведённые коммуникации</li>
+                <li>Стены 370 мм (блок + утеплитель + кирпич) и тёплый пол</li>
+                <li>Понятная цена в договоре, все виды ипотеки и гарантия 5 лет</li>
+              </ul>
+              <div className="v4-about-film__actions">
+                <a className="v4-pik-btn v4-pik-btn--accent" href="#evf-form">
+                  <span>Записаться на показ →</span>
+                </a>
+                <a className="v4-pik-btn" href="/v4/doma">
+                  <span>Смотреть дома в продаже</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section className="v3-sec v4-sec">
           <div className="v3-wrap v4-head v4-head--split">
@@ -157,7 +193,7 @@ export default async function V4About() {
             {views.map((v) => (
               <li key={v.slug}>
                 <a href={`/v4/poselok/${v.slug}`}>{v.name}</a>
-                <b>{v.status === 'soldOut' ? `продан${v.homes ? ` · ${v.homes} ${plural(v.homes, 'дом', 'дома', 'домов')}` : ''}` : v.status === 'planned' ? 'скоро старт продаж' : `${v.free} в продаже`}</b>
+                <b>{v.status === 'soldOut' ? `продан${v.homes ? ` · ${v.homes} ${plural(v.homes, 'дом', 'дома', 'домов')}` : ''}` : v.status === 'planned' ? 'от 6,7 млн ₽ · скоро старт продаж' : `${v.free} в продаже`}</b>
               </li>
             ))}
           </ul>

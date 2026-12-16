@@ -11,7 +11,8 @@ import { CountryLifeStory } from '@/v4/CountryLifeStory'
 import { HouseWalk } from '@/v4/HouseWalk'
 import { FeaturedHouses, type FeaturedHouse } from '@/v4/FeaturedHouses'
 import { HandoverStories } from '@/v4/HandoverStories'
-import { housePhotography } from '@/v4/housePhotography'
+import { resolveHouseFrames } from '@/v4/housePhotography'
+import { resolveHousePlan } from '@/v4/housePlans'
 import { projectToHouseHref } from '@/v4/houseRouting'
 import { MapGenplanFlow, type FlowEstate } from '@/v4/MapGenplanFlow'
 import { V4Bar, V4Final, V4Fonts, V4Footer } from '@/v4/Shell'
@@ -71,19 +72,19 @@ const MORTGAGE_PROGRAMS = [
 function estateCleanCover(slug: string): string {
   switch (slug) {
     case 'dinskaya':
-      return '/v4/houses/tip5-clean.webp'
+      return '/v4/estates/v6/dinskaya.webp'
     case 'druzhby-43':
-      return '/v4/houses/tip10-clean.webp'
+      return '/v4/estates/v6/druzhby-43.webp'
     case 'krasnaya-39':
-      return '/v4/img/slide-tip-3.webp'
+      return '/v4/estates/v6/krasnaya-39.webp'
     case 'novovelichkovskaya':
-      return '/v4/houses/tip6-clean.webp'
+      return '/v4/houses/v6/tip-6-v3-bavaria/tip-6-v3-bavaria--01-facade.webp'
     case 'yuzhnyy-veter':
-      return '/v4/houses/yuzhnyy-veter-real.webp'
+      return '/v4/estates/v6/yuzhnyy-veter.webp'
     case 'kalina':
-      return '/v4/img/slide-tip-2.webp'
+      return '/v4/estates/v6/kalina.webp'
     default:
-      return '/v4/houses/tip1-clean.webp'
+      return '/v4/houses/v6/tip-1-v2/tip-1-v2--01-facade.webp'
   }
 }
 
@@ -143,11 +144,12 @@ export default async function V4Home() {
   const featured: FeaturedHouse[] = selected.map((h) => {
     const raw = rawByCode.get(h.code)
     const proj = raw ? projects.find((p) => p.id === projectOf(raw)) : undefined
-    const frames = housePhotography(h.code, proj?.slug)
+    const frames = raw ? resolveHouseFrames(raw, proj) : []
     const shot = frames[0]
     const primarySrc = shot?.src ?? h.photo
     const altShot = frames.find((f) => f.src !== primarySrc)
-    const planImage = proj?.plan ? img(proj.plan, 'card') || undefined : undefined
+    const cleanPlan = raw ? resolveHousePlan(raw, proj) : {}
+    const planImage = cleanPlan.plan3d ?? cleanPlan.plan2d ?? (proj?.plan ? img(proj.plan, 'card') || undefined : undefined)
     const [type] = h.title.split(', ')
     const need = h.price ? Math.max(fam.minDown, Math.ceil(((h.price - fam.limit) / h.price) * 100)) : fam.minDown
     const monthlyPay = h.price ? Math.round(annuity(h.price * (1 - need / 100), fam.rate, fam.years)) : null

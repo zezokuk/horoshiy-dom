@@ -14,6 +14,20 @@
 .np-gp__stage.is-pannable { cursor: grab; }
 .np-gp__stage.is-pannable:active { cursor: grabbing; }
 
+.np-gp__viewport {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.np-gp__mob-hint {
+  display: none;
+}
+.np-gp__backdrop {
+  display: none;
+}
+.np-gp__drawer-handle {
+  display: none;
+}
 .np-gp__svg {
   width: 100%;
   height: 100%;
@@ -505,7 +519,6 @@
   .np-gp__zoom { top: 10px; right: 10px; transform: none; flex-direction: row; }
   .np-gp__zoom button { width: 36px; height: 36px; font-size: 16px; }
   .np-gp__list-drawer { position: static; width: 100%; max-height: 300px; margin-top: 10px; }
-  .np-gp__drawer { position: static; width: 100%; margin-top: 10px; box-shadow: 0 10px 28px rgba(23, 34, 27, .08); }
   .np-gp__bottom-bar { position: static; margin-top: 10px; }
   .np-gp__infra-card { position: static; width: 100%; margin-top: 10px; }
 }
@@ -516,7 +529,7 @@
   background: var(--paper);
   border-color: var(--line);
 }
-.np-gp__svg { aspect-ratio: 518 / 260; height: auto; overflow: hidden; }
+.np-gp__svg { aspect-ratio: var(--gp-ratio, 518 / 260); height: auto; overflow: hidden; }
 .np-gp__stage.is-pannable { cursor: auto; }
 .np-gp__stage.is-pannable .np-gp__svg { cursor: grab; touch-action: none; }
 .np-gp__stage.is-pannable .np-gp__svg.is-dragging { cursor: grabbing; }
@@ -534,17 +547,81 @@
 .np-gp__drawer { scroll-margin-block: 76px; }
 .np-gp__list-items, .np-gp__drawer-scroll { overscroll-behavior: contain; }
 @media (max-width: 860px) {
+  .np-gp__mob-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #eef4ef;
+    color: var(--forest);
+    font: 500 12px/1.2 var(--f-ui);
+  }
   .np-gp__stage { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
   .np-gp__top-left, .np-gp__zoom { position: static; max-width: none; grid-row: 1; }
   .np-gp__zoom { grid-column: 2; flex-direction: row; }
   .np-gp__pill { min-height: 40px; box-sizing: border-box; }
   .np-gp__zoom button { width: 38px; height: 38px; }
-  .np-gp__svg, .np-gp__bottom-bar, .np-gp__infra-card, .np-gp__drawer, .np-gp__list-drawer { grid-column: 1 / -1; }
-  .np-gp__svg { grid-row: 2; width: 100%; }
+  .np-gp__viewport, .np-gp__bottom-bar, .np-gp__infra-card, .np-gp__list-drawer { grid-column: 1 / -1; }
+  .np-gp__viewport {
+    grid-row: 2;
+    width: 100%;
+    height: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: #87b269;
+  }
+  .np-gp__svg {
+    width: max(100%, var(--gp-mob-w, 680px));
+    min-width: var(--gp-mob-w, 680px);
+    height: auto;
+    aspect-ratio: var(--gp-ratio, 518 / 260);
+    border: 0;
+    border-radius: 0;
+  }
   .np-gp__list-drawer { grid-row: 3; }
   .np-gp__bottom-bar { justify-content: flex-start; gap: 8px; }
   .np-gp__legend { padding-inline: 0; gap: 4px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .np-gp__switch, .np-gp__mode button { min-height: 36px; box-sizing: border-box; }
+  .np-gp__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 92;
+    background: rgba(15, 29, 23, .46);
+    backdrop-filter: blur(3px);
+  }
+  .np-gp__drawer.v4-gp__card,
+  .np-gp__drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-height: 82svh;
+    z-index: 95;
+    margin: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -16px 44px rgba(10, 22, 16, .28);
+  }
+  .np-gp__drawer-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(23, 34, 27, .22);
+    margin: 9px auto 2px;
+    flex: none;
+  }
+  .np-gp__drawer-img { aspect-ratio: 16 / 9; }
+  .np-gp__drawer-foot {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
   .np-gp__drawer-close { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {

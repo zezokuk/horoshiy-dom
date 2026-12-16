@@ -104,8 +104,66 @@ export const Houses: CollectionConfig = {
       ],
     },
     { name: 'features', label: 'Особенности', type: 'text', hasMany: true },
-    { name: 'photo', label: 'Фото', type: 'upload', relationTo: 'media' },
-    { name: 'plan', label: 'Планировка', type: 'upload', relationTo: 'media' },
+    { name: 'photo', label: 'Главное фото (если не заполнена галерея)', type: 'upload', relationTo: 'media' },
+    {
+      name: 'gallery',
+      label: 'Фотогалерея дома (ракурсы)',
+      type: 'array',
+      labels: { singular: 'Кадр', plural: 'Кадры' },
+      admin: {
+        description:
+          '1-й кадр — главное фото в каталоге, 2-й кадр — показывается при наведении мыши, все кадры — на странице дома. Если заполнено — заменяет встроенные фото.',
+      },
+      fields: [
+        { name: 'image', label: 'Фото', type: 'upload', relationTo: 'media', required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', label: 'Название ракурса', type: 'text', admin: { description: '«Главный фасад», «Ракурс 3/4», «Со двора»' } },
+            { name: 'caption', label: 'Подпись под фото', type: 'text', admin: { description: 'Необязательно — соберётся автоматически' } },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'lifestyleGallery',
+      label: 'Сцены «Как здесь можно жить» (White Box · пример)',
+      type: 'array',
+      labels: { singular: 'Сцена', plural: 'Сцены' },
+      admin: {
+        description: 'Примеры обустроенного заднего двора или интерьера White Box. На сайте всегда помечаются как пример.',
+      },
+      fields: [
+        { name: 'image', label: 'Фото', type: 'upload', relationTo: 'media', required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', label: 'Заголовок карточки', type: 'text', admin: { description: '«Ваш будущий задний двор»' } },
+            { name: 'caption', label: 'Короткое описание', type: 'text' },
+          ],
+        },
+      ],
+    },
+    { name: 'plan', label: '2D-чертёж планировки', type: 'upload', relationTo: 'media' },
+    {
+      name: 'plan3d',
+      label: '3D-планировка с мебелью',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description: 'Вид сверху с мебелью без текста. Если пусто — берётся из проекта или встроенной базы.',
+      },
+    },
+    {
+      name: 'isRender',
+      label: 'Помечать «Визуализация проекта»',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Обязательно для рендеров (например Тип 12)',
+      },
+    },
     {
       name: 'mortgagePlans',
       label: 'Расчёт ипотеки для этого дома',

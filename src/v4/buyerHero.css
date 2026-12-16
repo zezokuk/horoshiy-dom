@@ -66,10 +66,10 @@
 
 /* Правая ореховая крона: реагирует на тот же утренний ветер чуть с задержкой и в собственном ритме */
 .buyer-hero__bough--right {
-  right: -1.1%;
-  top: -1.4%;
-  width: 43.33%;
-  height: 57.78%;
+  right: -3.2%;
+  top: -2.2%;
+  width: 39.5%;
+  height: 52.5%;
   transform-origin: 96% 2%;
   animation: leaf-sway-right 11.4s -3.2s ease-in-out infinite;
 }
@@ -190,7 +190,7 @@ html.no-motion .buyer-hero * { animation: none !important; transition: none !imp
   box-shadow: 0 8px 28px rgba(8, 22, 14, .22);
   transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
 }
-.buyer-hero__action span { display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid #b4bca9; border-radius: 50%; font: 400 23px/1 var(--f-ui); }
+.v4 .buyer-hero__action span { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 37px; height: 37px; border: 1px solid #b4bca9; border-radius: 50%; font: 400 20px/1 var(--f-ui); }
 .v4 .buyer-hero__action:hover { background: #e5edcf; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(8, 22, 14, .28); }
 .v4 .buyer-hero a:focus-visible, .v4 .buyer-hero button:focus-visible { outline: 3px solid #ffdb8c; outline-offset: 3px; }
 
@@ -252,7 +252,7 @@ html.no-motion .buyer-hero * { animation: none !important; transition: none !imp
   .buyer-hero__foot { align-items: flex-start; flex-direction: column; gap: 17px; bottom: 24px; }
   .buyer-hero__foot p { font-size: 16px; }
   .v4 .buyer-hero__action { min-height: 47px; font-size: 14px; padding: 6px 7px 6px 19px; gap: 18px; }
-  .buyer-hero__action span { width: 34px; height: 34px; font-size: 20px; }
+  .v4 .buyer-hero__action span { width: 34px; height: 34px; font-size: 18px; }
 }
 @media (max-width: 700px) {
   .buyer-hero__image {

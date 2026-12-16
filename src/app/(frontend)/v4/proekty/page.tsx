@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { getCompany, getHouses, getProjects, img, plural } from '@/lib/data'
 import { cleanPhotoUrl } from '@/lib/view'
+import { projectCleanPhoto } from '@/v4/housePhotography'
 import { projectToHouseHref } from '@/v4/houseRouting'
 import { MotionRoot } from '@/v3/motion/MotionRoot'
 import { StickyCta } from '@/v3/home/StickyCta'
 import { TypeList, type TypeView } from '@/v4/TypeList'
 import { V4Bar, V4Final, V4Fonts, V4Footer, V4PageHead } from '@/v4/Shell'
+import { V4Motion } from '@/v4/V4Motion'
 import '@/v3/v3.css'
 import '@/v4/v4.css'
 
@@ -28,7 +30,7 @@ export default async function V4Projects() {
       const prices = mine.map((h) => h.price ?? 0).filter((x) => x > 0)
       return {
         slug: p.slug, name: p.name, area: p.area ?? null, storeys: p.storeys ?? null, bedrooms: p.bedrooms ?? null,
-        photo: cleanPhotoUrl(img(p.photo, 'wide')), thumb: cleanPhotoUrl(img(p.photo, 'card')), free: mine.length, from: prices.length ? Math.min(...prices) : null,
+        photo: projectCleanPhoto(p.slug) ?? cleanPhotoUrl(img(p.photo, 'wide')), thumb: projectCleanPhoto(p.slug) ?? cleanPhotoUrl(img(p.photo, 'card')), free: mine.length, from: prices.length ? Math.min(...prices) : null,
         href: projectToHouseHref(p, allHouses, '/v4/doma?view=houses'),
       }
     })
@@ -40,6 +42,7 @@ export default async function V4Projects() {
       <V4Fonts />
       <V4Bar phone={company.phone} always />
       <MotionRoot smooth={false}>
+        <V4Motion />
         <V4PageHead eyebrow="Проекты и планировки" ghost="Проекты" title="15+ планировок:"
           em={areas.length ? `от ${Math.min(...areas).toLocaleString('ru-RU')} до ${Math.max(...areas).toLocaleString('ru-RU')} м²` : undefined}
           lead="Одноэтажные, с мансардой и двухэтажные. Строим только по своим проектам и только в своих посёлках. Наведите на строку — покажем дом." />

@@ -12,6 +12,7 @@ platform.db-wal
 backups
 seed-assets
 platform.db.before-*
+platform.db.bak-*
 3D-задание-Игорю
 задание-Игорю-08-11
 задание-Игорю-10-11

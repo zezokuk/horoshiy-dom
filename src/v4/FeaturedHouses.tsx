@@ -141,7 +141,7 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
                 </div>
               </div>
             )}
-            <a className="fh-all" href="/v4/doma?view=houses">
+            <a className="fh-all" href="/v4/doma">
               {count ? 'Все ' + count + ' ' + plural(count, 'дом', 'дома', 'домов') : 'В каталог'} <Arrow />
             </a>
           </div>
@@ -354,7 +354,7 @@ export function FeaturedHouses({ houses, count }: { houses: FeaturedHouse[]; cou
               )
             })}
 
-            <a className="fh-more-card" href="/v4/doma?view=houses">
+            <a className="fh-more-card" href="/v4/doma">
               <span className="fh-more-eyebrow">Каталог и планировки</span>
               <h3>
                 Все свободные дома <em>в каталоге</em>

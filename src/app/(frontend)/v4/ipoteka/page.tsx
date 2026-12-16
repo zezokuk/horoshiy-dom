@@ -7,6 +7,7 @@ import { MotionRoot } from '@/v3/motion/MotionRoot'
 import { StickyCta } from '@/v3/home/StickyCta'
 import { Mortgage, type MortgageHouse } from '@/v4/Mortgage'
 import { V4Bar, V4Final, V4Fonts, V4Footer, V4PageHead } from '@/v4/Shell'
+import { V4Motion } from '@/v4/V4Motion'
 import '@/v3/v3.css'
 import '@/v4/v4.css'
 
@@ -50,6 +51,7 @@ export default async function V4Mortgage() {
       {faqLd(faq) && <JsonLd data={faqLd(faq)!} />}
       <V4Bar phone={company.phone} always />
       <MotionRoot smooth={false}>
+        <V4Motion />
         <V4PageHead eyebrow="Ипотека" ghost="Ипотека" title="Ипотека" em="на дом"
           lead={first ? `Дом за ${formatMillions(first.price)} — платёж около ${pay.toLocaleString('ru-RU')} ₽ в месяц по семейной ипотеке (${fam.rate.toLocaleString('ru-RU')} %, ${fam.years} лет, взнос ${share} % — ${down.toLocaleString('ru-RU')} ₽). Посчитайте для любого дома из каталога.` : undefined} />
         <section className="v3-sec v3-sec--sky v4-sec" style={{ paddingTop: 40 }}>

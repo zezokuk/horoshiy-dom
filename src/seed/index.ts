@@ -285,7 +285,7 @@ async function run() {
   for (const e of ESTATES) {
     const units = UNITS.filter((u) => u.estate === e.slug)
     const asViews = units.map((u) => ({ code: u.id, status: u.status, plotNo: null }) as unknown as HouseView)
-    for (const p of layout(genplanConfig(e.genplan, e.homes, units.length), asViews).plots) if (p.unit) plotNo.set(p.unit.code, p.n)
+    for (const p of layout(genplanConfig(e.genplan, e.homes ?? 0, units.length), asViews).plots) if (p.unit) plotNo.set(p.unit.code, p.n)
   }
 
   // Houses (price grid rows)

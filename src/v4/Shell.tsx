@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react'
 import { LeadForm } from '@/components/LeadForm'
 import type { Company } from '@/payload-types'
 import { V4MobileNav } from '@/v4/V4MobileNav'
-import { getHouse, getPromos, img } from '@/lib/data'
+import { getCompany, getHouse, getPromos, img } from '@/lib/data'
 import { PromoPopup, type PromoPopupData } from '@/v4/PromoPopup'
 import { SalesTriggerWidget } from '@/v4/SalesTriggerWidget'
 
@@ -160,8 +160,11 @@ export function V4Final({ company, n, context, title = 'Приезжайте', e
 
 const FOOT = 'Хороший дом'
 
-export async function V4Footer({ since, phone }: { since?: number | null; phone?: string | null }) {
-  const [available, promos] = await Promise.all([getHouse('kr-tip3'), getPromos()])
+export async function V4Footer({ since, phone, bookingHref = '#evf-form' }: { since?: number | null; phone?: string | null; bookingHref?: string }) {
+  const [company, available, promos] = await Promise.all([getCompany(), getHouse('kr-tip3'), getPromos()])
+  const finalPhone = phone ?? company.phone
+  const finalSince = since ?? company.since ?? 2014
+  const tel = telOf(finalPhone)
   const offer = available?.status === 'free' && available.price > 0
     ? { href: '/v4/dom/' + available.code, price: available.price }
     : null
@@ -182,16 +185,101 @@ export async function V4Footer({ since, phone }: { since?: number | null; phone?
         ctaAction: activePopup.ctaAction === 'link' ? 'link' : 'form',
       }
     : null
+  const offices = company.offices ?? []
+
   return (
     <>
-      <footer className="v4-foot" data-phone={phone ?? ''}>
-        <div className="v3-wrap v4-foot__top">
-          <p>Строим и продаём готовые кирпичные дома с участком в собственных посёлках на Юге России{since ? ` с ${since} года` : ''}: Динская, Новая Адыгея, Козет.</p>
-          <nav aria-label="Разделы сайта в подвале">{NAV.map((x) => <a key={x.href} href={x.href}>{x.label}</a>)}<SalesTriggerWidget phone={phone} offer={offer} /></nav>
+      <footer className="v4-foot" data-phone={finalPhone ?? ''}>
+        <div className="v3-wrap">
+          <div className="v4-foot__cta">
+            <div className="v4-foot__brand">
+              <a href="/v4" className="v4-foot__logo" aria-label="Хороший дом — на главную">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/v3/logo.svg" alt="Хороший дом" width={104} height={48} />
+              </a>
+              <p>Готовые кирпичные дома с участком ИЖС в собственных посёлках на Юге России с {finalSince} года.</p>
+            </div>
+            <div className="v4-foot__actions">
+              <a className="v4-foot__callbtn" href={bookingHref}>Заказать звонок <span aria-hidden>↗</span></a>
+              {finalPhone && tel && <a className="v4-foot__tel" href={`tel:${tel}`}>{finalPhone}</a>}
+              <div className="v4-foot__socials" aria-label="Связаться напрямую">
+                {company.telegram && (
+                  <a className="v4-foot__icon" href={company.telegram} target="_blank" rel="noreferrer" aria-label="Telegram-канал">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M21 4L3 11.2l6.2 2.2L17 7.6l-5.6 7 0 4.9 3.3-3.1 4.1 2.9L21 4z" /></svg>
+                  </a>
+                )}
+                {company.email && (
+                  <a className="v4-foot__icon" href={`mailto:${company.email}`} aria-label={`Написать на ${company.email}`}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="v4-foot__grid">
+            <div className="v4-foot__col">
+              <p className="v4-foot__col-title">Дома в продаже</p>
+              <ul>
+                <li><a href="/v4/doma">Все готовые дома</a></li>
+                <li><a href="/v4/proekty">Проекты и планировки</a></li>
+                <li><a href="/v4/ipoteka">Семейная ипотека 6%</a></li>
+                <li><SalesTriggerWidget phone={finalPhone} offer={offer} /></li>
+              </ul>
+            </div>
+
+            <div className="v4-foot__col">
+              <p className="v4-foot__col-title">Посёлки и проекты</p>
+              <ul>
+                <li><a href="/v4/poselok/dinskaya">ст. Динская</a></li>
+                <li><a href="/v4/poselok/krasnaya-39">Новая Адыгея · Красная 39</a></li>
+                <li><a href="/v4/poselok/druzhby-43">Новая Адыгея · Дружбы 43</a></li>
+                <li><a href="/v4/poselok/novovelichkovskaya">Нововеличковская · от 6,7 млн ₽</a></li>
+                <li><a href="/v4/poselok/yuzhnyy-veter">Козет · реализован</a></li>
+                <li><a href="/v4/poselok/kalina">Калина · реализован</a></li>
+              </ul>
+            </div>
+
+            <div className="v4-foot__col">
+              <p className="v4-foot__col-title">О компании</p>
+              <ul>
+                <li><a href="/v4/o-kompanii">О застройщике</a></li>
+                <li><a href="/v4/poselki">Карта посёлков</a></li>
+                <li><a href="/v4/kontakty">Контакты и схема проезда</a></li>
+                <li><a href="/v4/brandbook">Брендбук компании</a></li>
+              </ul>
+            </div>
+
+            <div className="v4-foot__col">
+              <p className="v4-foot__col-title">Офисы продаж</p>
+              <ul className="v4-foot__offices">
+                {offices.map((o) => (
+                  <li key={o.title}>
+                    <b>{o.title}</b>
+                    <span>{[o.address, o.hours].filter(Boolean).join(' · ')}</span>
+                  </li>
+                ))}
+                {company.email && (
+                  <li>
+                    <a href={`mailto:${company.email}`}>{company.email}</a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
+
+          <div className="v4-foot__bottom">
+            <p>© {finalSince}–2026 СК «Хороший дом» · ИЖС, прямая продажа от застройщика</p>
+            <div className="v4-foot__legal">
+              <a href="/v4/privacy">Политика конфиденциальности</a>
+              <a href="/v4/consent">Согласие на обработку ПД</a>
+            </div>
+          </div>
         </div>
+
         <p className="v4-foot__word" aria-hidden>{[...FOOT].map((ch, k) => <span key={k} style={{ '--i': k } as CSSProperties}>{ch === ' ' ? ' ' : ch}</span>)}</p>
       </footer>
-      <PromoPopup promo={popupData} phone={phone} />
+      <PromoPopup promo={popupData} phone={finalPhone} />
     </>
   )
 }

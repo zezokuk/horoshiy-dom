@@ -31,8 +31,57 @@ export const Projects: CollectionConfig = {
       ],
     },
     { name: 'features', label: 'Особенности', type: 'text', hasMany: true },
-    { name: 'photo', label: 'Фото', type: 'upload', relationTo: 'media' },
-    { name: 'plan', label: 'Планировка', type: 'upload', relationTo: 'media' },
+    { name: 'photo', label: 'Главное фото проекта', type: 'upload', relationTo: 'media' },
+    {
+      name: 'gallery',
+      label: 'Фотогалерея проекта (ракурсы)',
+      type: 'array',
+      labels: { singular: 'Кадр', plural: 'Кадры' },
+      admin: {
+        description:
+          '1-й кадр — обложка типа и каталога, 2-й кадр — смена ракурса при наведении, все — в карточках домов этого проекта (если не переопределено у конкретного дома).',
+      },
+      fields: [
+        { name: 'image', label: 'Фото', type: 'upload', relationTo: 'media', required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', label: 'Название ракурса', type: 'text', admin: { description: '«Главный фасад», «Ракурс 3/4», «Со двора»' } },
+            { name: 'caption', label: 'Подпись под фото', type: 'text' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'lifestyleGallery',
+      label: 'Сцены «Как здесь можно жить» (White Box · пример)',
+      type: 'array',
+      labels: { singular: 'Сцена', plural: 'Сцены' },
+      admin: {
+        description: 'Варианты обустроенного двора и кухни-гостиной для домов этого типа.',
+      },
+      fields: [
+        { name: 'image', label: 'Фото', type: 'upload', relationTo: 'media', required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', label: 'Заголовок карточки', type: 'text' },
+            { name: 'caption', label: 'Короткое описание', type: 'text' },
+          ],
+        },
+      ],
+    },
+    { name: 'plan', label: '2D-чертёж планировки', type: 'upload', relationTo: 'media' },
+    {
+      name: 'isRender',
+      label: 'Помечать «Визуализация проекта»',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Показывать бейдж «Визуализация проекта» на карточках',
+      },
+    },
     {
       name: 'render',
       label: 'Визуализация планировки',

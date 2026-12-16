@@ -4,12 +4,15 @@ import { notFound } from 'next/navigation'
 import { LeadForm } from '@/components/LeadForm'
 import { PlanRender } from '@/components/PlanRender'
 import { getCompany, getHouse, getHouses, img } from '@/lib/data'
-import { STATUS_LABEL, plural, formatArea, formatMillions, formatPrice } from '@/lib/format'
+import { STATUS_LABEL, annuity, plural, formatArea, formatMillions, formatPrice } from '@/lib/format'
 import { JsonLd, breadcrumbsLd, houseLd } from '@/lib/seo'
 import { mainHref } from '@/lib/site'
 import { cleanPhotoUrl, houseView, roomsView } from '@/lib/view'
 import { HouseDetailGallery } from '@/v4/HouseDetailGallery'
-import { fallbackHouseFrames, housePhotography } from '@/v4/housePhotography'
+import { HouseLifestyle } from '@/v4/HouseLifestyle'
+import { HousePlanJump } from '@/v4/HousePlanJump'
+import { fallbackHouseFrames, resolveHouseFrames } from '@/v4/housePhotography'
+import { resolveHousePlan } from '@/v4/housePlans'
 import { projectHouses } from '@/v4/houseRouting'
 import { Mortgage } from '@/v4/Mortgage'
 import { V4Bar, V4Footer, telOf } from '@/v4/Shell'
@@ -20,6 +23,67 @@ import '@/v4/HouseDetail.css'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ code: string }> }
+
+const ESTATE_AERIAL_BY_SLUG: Record<string, string> = {
+  dinskaya: '/v4/estates/v6/dinskaya.webp',
+  'krasnaya-39': '/v4/estates/v6/krasnaya-39.webp',
+  'druzhby-43': '/v4/estates/v6/druzhby-43.webp',
+  'yuzhnyy-veter': '/v4/estates/v6/yuzhnyy-veter.webp',
+  kalina: '/v4/estates/v6/kalina.webp',
+}
+
+const estateLocationNote = (slug: string, name: string) =>
+  slug === 'yuzhnyy-veter' ? 'Жилой заселённый посёлок · аул Козет' : name
+
+const CENTRAL_WATER_SLUGS = new Set(['krasnaya-39', 'druzhby-43', 'yuzhnyy-veter', 'kalina'])
+
+function includedItems(estateSlug: string) {
+  return [
+    'Готовый дом и участок ИЖС в собственности',
+    'White Box: электрокотёл, разводка и штукатурка по маякам',
+    'Забор по периметру, ворота и двор в тротуарной плитке',
+    CENTRAL_WATER_SLUGS.has(estateSlug)
+      ? 'Свет 15 кВт, центральная вода, септик и газ по меже'
+      : 'Свет 15 кВт, своя скважина, септик и газ по меже',
+  ]
+}
+
+const BUILD_PILLARS = [
+  { label: 'Стены 370 мм', text: 'Газоблок + утеплитель + баварский или винный кирпич' },
+  { label: 'Фундамент и кровля', text: 'Монолитная лента с ростверком, утепление перекрытия 200 мм' },
+  { label: 'Предчистовая White Box', text: 'Электрический котёл, радиаторы, тёплый пол и стяжка' },
+  { label: 'ИЖС и гарантия 5 лет', text: 'Прямая продажа от застройщика, подходит под семейную 6%' },
+]
+
+function estateHighlights(slug: string, utilities: string[]) {
+  if (slug === 'krasnaya-39') {
+    return [
+      '5 минут пешком до ТЦ «МЕГА Адыгея» и Лемана Про',
+      'Рядом Гимназия «Лидер», школа №19 и детские сады',
+      '15 минут на авто до центра Краснодара',
+      'Центральная вода, свет 15 кВт, газ по меже',
+    ]
+  }
+  if (slug === 'druzhby-43') {
+    return [
+      'Новая Адыгея · семейная тихая улица в 3 мин от Красной 39',
+      'Рядом Гимназия «Лидер» и ТЦ «МЕГА Адыгея»',
+      '15 минут до центра Краснодара и Кубанской набережной',
+      'Центральная вода, свет 15 кВт, септик 9 м³ и газ по меже',
+    ]
+  }
+  if (slug === 'dinskaya') {
+    return [
+      'Север станицы Динской у берега реки',
+      'Единая застройка: 36 участков без самостроя',
+      'Школы, детсады и поликлиника станицы рядом',
+      '40 минут до центра Краснодара без пробок',
+    ]
+  }
+  return utilities.length
+    ? utilities.slice(0, 4)
+    : ['Готовая улица и асфальтированный подъезд', 'Школы, детсады и магазины рядом', 'Собственный участок ИЖС с забором и воротами', 'Прямая сделка без комиссий и посредников']
+}
 
 function cleanSinglePlotAddress(rawTitle: string, estateName: string, plotNo: number | null | undefined) {
   const [typePart, ...rest] = rawTitle.split(', ')
@@ -67,25 +131,37 @@ export default async function HouseDetail({ params }: Props) {
   const related = freeHouses.filter((other) => other.code !== h.code).sort((a, b) => Math.abs(a.price - h.price) - Math.abs(b.price - h.price)).slice(0, 3)
   const typeName = project?.name || h.title.split(',')[0]
   const cleanAddr = cleanSinglePlotAddress(h.title, estate.name, h.plotNo)
-  const location = estate.slug === 'dinskaya' ? 'Дом в Динской' : 'Кирпичный дом'
-  const known = [...housePhotography(h.code, project?.slug)]
-  const isType5 = Boolean(project?.slug?.startsWith('tip-5') || /tip5/i.test(h.code))
+  const known = resolveHouseFrames(house, project)
+  const planAsset = resolveHousePlan(house, project)
   const photo = h.photo || cleanPhotoUrl(img(project?.photo, 'wide'))
-  const projectFrame = project?.slug === 'tip-5' ? '/v4/houses/type5-front.webp' : v4img(SLIDE_CODE[project?.slug ?? ''])?.src
-  const slides = known.length ? known : fallbackHouseFrames(typeName, photo, projectFrame)
-  const renderSrc = (isType5 ? v4img('П1')?.src : undefined) ?? (project ? img(project.render, 'wide') : null)
-  const planSrc = h.plan || (project ? img(project.plan, 'wide') : null) || (isType5 ? '/design/plan-tip5-lines.webp' : null)
-  const rooms = renderSrc && project ? roomsView(project) : []
+  const projectFrame = project?.slug === 'tip-5' ? '/v4/houses/v6/tip-5/tip-5--01-facade.webp' : v4img(SLIDE_CODE[project?.slug ?? ''])?.src
+  const allKnown = known.length ? known : fallbackHouseFrames(typeName, photo, projectFrame)
+  const lifestyleFrames = allKnown.filter((f) => f.role === 'lifestyle')
+  const exteriorFrames = allKnown.filter((f) => f.role !== 'lifestyle')
+  const isEditorial = exteriorFrames.length >= 2 && exteriorFrames.every((f) => f.role === 'exterior')
+  const renderSrc = planAsset.plan3d ?? null
+  const planSrc = planAsset.plan2d ?? h.plan ?? (project ? img(project.plan, 'wide') : null)
+  const rooms = planAsset.plan3d && planAsset.rooms?.length ? planAsset.rooms : (renderSrc && project ? roomsView(project) : [])
   const planFrames = [
     ...(renderSrc ? [{ src: renderSrc, caption: `Объёмная планировка · ${cleanAddr.typePart} (мебель — для примера)`, alt: `Объёмная планировка «${cleanAddr.typePart}»`, plan: true }] : []),
     ...(planSrc ? [{ src: planSrc, caption: `Чертёж планировки · ${cleanAddr.typePart}`, alt: `Планировка «${cleanAddr.typePart}»`, plan: true }] : []),
   ]
-  const gallery = [...slides, ...planFrames]
+  const gallery = isEditorial ? exteriorFrames : [...exteriorFrames, ...planFrames]
   const tel = telOf(company.phone)
   const { rate, years, minDown, limit } = company.family ?? {}
   const family = rate != null && years && minDown != null && limit ? { rate, years, minDown, limit } : null
   const canVisit = h.status === 'free'
+  const needDown = family && h.price ? Math.max(family.minDown, Math.ceil(((h.price - family.limit) / h.price) * 100)) : 20
+  const monthlyPay = family && h.price && canVisit
+    ? Math.round(annuity(h.price * (1 - needDown / 100), family.rate, family.years))
+    : null
   const cta = canVisit ? 'Записаться на показ' : 'Подобрать похожий дом'
+  const estateMedia =
+    ESTATE_AERIAL_BY_SLUG[estate.slug] ??
+    (isEditorial
+      ? (exteriorFrames[2]?.src ?? exteriorFrames[0]?.src ?? img(estate.cover, 'wide'))
+      : (img(estate.cover, 'wide') ?? exteriorFrames[0]?.src))
+  const highlights = estateHighlights(estate.slug, estate.utilities ?? [])
   const facts = [
     { label: 'Площадь дома', value: `${formatArea(h.area)} м²` },
     ...(h.plot ? [{ label: 'Участок', value: h.plot }] : []),
@@ -106,16 +182,41 @@ export default async function HouseDetail({ params }: Props) {
         <div className="hd-spread">
           <div className="hd-identity">
             <p className="hd-status" data-status={h.status}><i />{STATUS_LABEL[h.status]}</p>
-            <h1>{location}</h1>
-            <p className="hd-address">{cleanAddr.typePart} · {cleanAddr.line}</p>
+            <h1>{cleanAddr.typePart} <span className="hd-h1-area">· {formatArea(h.area)} м²</span></h1>
+            <p className="hd-address">{cleanAddr.line}</p>
           </div>
-          {gallery.length > 0 && <HouseDetailGallery frames={gallery} />}
+          {gallery.length > 0 && <HouseDetailGallery frames={gallery} editorial={isEditorial} />}
           <div className="hd-offer">
+            <div className="hd-price-head">
+              <p className="hd-price">{formatPrice(h.price)}</p>
+              <p className="hd-price-note">Стоимость дома с участком ИЖС</p>
+              {monthlyPay !== null && (
+                <a className="hd-mort-pill" href="#ipoteka">
+                  Семейная ипотека {family?.rate}% · от <b>{monthlyPay.toLocaleString('ru-RU')} ₽/мес</b>
+                </a>
+              )}
+            </div>
             <dl className="hd-metrics">{facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-            <p className="hd-price">{formatPrice(h.price)}</p>
-            <p className="hd-price-note">Стоимость дома с участком</p>
             <a className="hd-visit" href="#evf-form">{cta}<span aria-hidden>↗</span></a>
-            {family && canVisit && <a className="hd-finance" href="#ipoteka">Рассчитать ипотеку <span aria-hidden>↓</span></a>}
+            <div className="hd-offer-links">
+              {(renderSrc || planSrc) && <HousePlanJump code={h.code} />}
+              {family && canVisit && <a className="hd-finance" href="#ipoteka">Рассчитать ипотеку <span aria-hidden>↓</span></a>}
+            </div>
+            <div className="hd-deal-included">
+              <p className="hd-deal-included__title">Уже включено в цену</p>
+              <ul>
+                {includedItems(estate.slug).map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+            {(company.phone || company.telegram) && (
+              <div className="hd-deal-direct">
+                <span>Вопросы по участку?</span>
+                <div>
+                  {company.phone && tel && <a href={`tel:${tel}`}>{company.phone}</a>}
+                  {company.telegram && <a href={company.telegram} target="_blank" rel="noreferrer">Telegram ↗</a>}
+                </div>
+              </div>
+            )}
           </div>
         </div>
         {sameProjectHouses.length > 1 && (
@@ -163,6 +264,17 @@ export default async function HouseDetail({ params }: Props) {
               {estate.utilities?.length ? <div><dt>Коммуникации</dt><dd>{estate.utilities.join(' · ')}</dd></div> : null}
             </dl>
             {h.features.length > 0 && <p className="hd-features">{h.features.join(' · ')}</p>}
+            <div className="hd-build-block">
+              <p className="hd-build-title">Как мы строим этот дом</p>
+              <div className="hd-build-grid">
+                {BUILD_PILLARS.map((b) => (
+                  <div key={b.label} className="hd-build-card">
+                    <b>{b.label}</b>
+                    <span>{b.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
           {renderSrc ? (
             <div className="hd-plan-3d">
@@ -178,6 +290,29 @@ export default async function HouseDetail({ params }: Props) {
             </figure>
           ) : null}
         </section>}
+        {lifestyleFrames.length > 0 && <HouseLifestyle frames={lifestyleFrames} typeName={cleanAddr.typePart} />}
+        <section className="hd-section hd-estate" aria-label={`О посёлке ${estate.name}`}>
+          <div className="hd-estate-copy">
+            <span className="hd-lifestyle-eyebrow">Локация · {estate.place || estate.district || estate.name}</span>
+            <h2>Посёлок «{estate.name}»</h2>
+            {(estate.tagline || estate.description) && (
+              <p className="hd-estate-lead">{estate.description || estate.tagline}</p>
+            )}
+            <ul className="hd-estate-list">
+              {highlights.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+            <a className="hd-estate-cta" href={`/v4/poselok/${estate.slug}`}>
+              Смотреть посёлок и окружение <span aria-hidden>→</span>
+            </a>
+          </div>
+          {estateMedia && (
+            <div className="hd-estate-media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={estateMedia} alt={`Улица и окружение — ${estate.name}`} loading="lazy" />
+              <span className="hd-estate-tag">{estateLocationNote(estate.slug, estate.address || estate.place || estate.name)}</span>
+            </div>
+          )}
+        </section>
         {family && canVisit && <section className="hd-section hd-mortgage" id="ipoteka">
           <h2>Ипотека на этот дом</h2>
           <Mortgage houses={[{ code: h.code, label: h.title, price: h.price }]} family={family} />
@@ -194,7 +329,7 @@ export default async function HouseDetail({ params }: Props) {
             </ul>
             <div className="hd-book-house">
               <div className="hd-book-house-main">
-                {slides[0] && <Image src={slides[0].src} width={78} height={58} unoptimized alt="" />}
+                {exteriorFrames[0] && <Image src={exteriorFrames[0].src} width={78} height={58} unoptimized alt="" />}
                 <div><b>{cleanAddr.typePart} · {cleanAddr.line}</b><span>{formatMillions(h.price)} · дом с участком</span></div>
               </div>
               {company.phone && <a className="hd-book-tel" href={tel ? `tel:${tel}` : undefined}>{company.phone}</a>}
@@ -209,20 +344,31 @@ export default async function HouseDetail({ params }: Props) {
         {related.length > 0 && <section className="hd-section hd-alternatives">
           <div className="hd-alternatives-head">
             <h2>Другие дома</h2>
-            <a className="hd-finance" href="/v4/doma?view=houses">Все дома в продаже →</a>
+            <a className="hd-finance" href="/v4/doma">Все дома в продаже →</a>
           </div>
           <div className="hd-alt-grid">
             {related.map((other) => {
               const v = houseView(other)
+              const otherProj = typeof other.project === 'object' ? other.project : undefined
               const cleanV = cleanSinglePlotAddress(v.title, v.estateName, v.plotNo)
-              const frame = housePhotography(v.code)[0]
+              const otherFrames = resolveHouseFrames(other, otherProj)
+              const otherExt = otherFrames.filter((f) => f.role !== 'lifestyle')
+              const frame = otherExt[0] ?? otherFrames[0]
+              const hoverFrame = otherExt.find((f) => f.src !== frame?.src) ?? otherFrames.find((f) => f.src !== frame?.src)
               const cardImg = frame?.src ?? v.photoCard ?? v.photo
-              const isRender = /tip[-_]?12/i.test(v.code) || /тип\s*12/i.test(v.title)
+              const isRender = Boolean(other.isRender || otherProj?.isRender || /tip[-_]?12/i.test(v.code) || /тип\s*12/i.test(v.title))
               return (
                 <a key={v.code} className="v3-card hd-alt-card" href={`/v4/dom/${v.code}`}>
                   <figure>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {cardImg ? <img src={cardImg} alt={frame?.alt ?? cleanV.typePart} loading="lazy" /> : <span className="v3-card__noimg">Фото скоро</span>}
+                    {cardImg ? <img className="v4-card-img--primary" src={cardImg} alt={frame?.alt ?? cleanV.typePart} loading="lazy" /> : <span className="v3-card__noimg">Фото скоро</span>}
+                    {hoverFrame && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img className="v4-card-img--hover" src={hoverFrame.src} alt="" aria-hidden decoding="async" />
+                    )}
+                    {hoverFrame && (
+                      <span className="v4-angle-dots" aria-hidden><i /><i /></span>
+                    )}
                     {isRender && <span className="hd-alt-render-tag">Визуализация проекта</span>}
                     {cardImg && <figcaption>{frame?.caption ?? 'Изображение проекта'}</figcaption>}
                   </figure>

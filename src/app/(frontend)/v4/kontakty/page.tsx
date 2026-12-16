@@ -3,6 +3,7 @@ import { getCompany } from '@/lib/data'
 import { MotionRoot } from '@/v3/motion/MotionRoot'
 import { StickyCta } from '@/v3/home/StickyCta'
 import { V4Bar, V4Final, V4Fonts, V4Footer, V4PageHead, telOf } from '@/v4/Shell'
+import { V4Motion } from '@/v4/V4Motion'
 import '@/v3/v3.css'
 import '@/v4/v4.css'
 
@@ -30,6 +31,7 @@ export default async function V4Contacts() {
       <V4Fonts />
       <V4Bar phone={company.phone} always />
       <MotionRoot smooth={false}>
+        <V4Motion />
         <V4PageHead eyebrow="Контакты" ghost="Связь" title="Контакты" em="и офисы"
           lead="Покажем дома вживую в посёлке или по видеосвязи, если вы в другом городе. Позвоните или оставьте телефон — перезвоним." />
         <section className="v3-sec v4-sec" style={{ paddingTop: 20 }}>

@@ -4,14 +4,15 @@ import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { SPRINGS } from './motionTokens'
 
-type Frame = { src: string; caption: string; alt: string; plan?: boolean }
+type Frame = { src: string; caption: string; alt: string; plan?: boolean; role?: 'exterior' | 'lifestyle'; title?: string }
 
 function Arrow({ back = false }: { back?: boolean }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" style={back ? { transform: 'rotate(180deg)' } : undefined}><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
 }
 
-export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
+export function HouseDetailGallery({ frames, editorial = false }: { frames: readonly Frame[]; editorial?: boolean }) {
   const [index, setIndex] = useState(0)
+  const [prevSrc, setPrevSrc] = useState<string | null>(null)
   const reduced = useReducedMotion()
   const dialog = useRef<HTMLDialogElement>(null)
   const origin = useRef<{ x: number; y: number } | null>(null)
@@ -20,7 +21,14 @@ export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
   const multiple = frames.length > 1
   const firstPhotoIdx = frames.findIndex((f) => !f.plan)
   const planIdx = frames.findIndex((f) => f.plan)
-  const step = (delta: number) => setIndex((i) => (i + delta + frames.length) % frames.length)
+  const selectIndex = (nextIdx: number) => {
+    const safeNext = (nextIdx + frames.length) % frames.length
+    if (frames[safeNext]?.src && frames[safeNext].src !== frame.src) {
+      setPrevSrc(frame.src)
+    }
+    setIndex(safeNext)
+  }
+  const step = (delta: number) => selectIndex(index + delta)
   const keyboard = (event: KeyboardEvent) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
@@ -45,6 +53,12 @@ export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
     <section className="hd-gallery" aria-label="Галерея дома" onKeyDown={keyboard}>
       <figure>
         <div className={'hd-gallery-stage' + (frame.plan ? ' is-plan' : '')} onTouchStart={start} onTouchEnd={end}>
+          {prevSrc && prevSrc !== frame.src && (
+            <span className="hd-gallery-prev" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={prevSrc} alt="" />
+            </span>
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={frame.src} src={frame.src} alt={frame.alt} fetchPriority={index === 0 ? 'high' : 'auto'} />
           {planIdx >= 0 && firstPhotoIdx >= 0 && (
@@ -52,7 +66,7 @@ export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
               <button
                 type="button"
                 aria-pressed={!frame.plan}
-                onClick={() => setIndex(firstPhotoIdx)}
+                onClick={() => selectIndex(firstPhotoIdx)}
               >
                 {!frame.plan && (
                   <motion.span
@@ -66,7 +80,7 @@ export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
               <button
                 type="button"
                 aria-pressed={Boolean(frame.plan)}
-                onClick={() => setIndex(planIdx)}
+                onClick={() => selectIndex(planIdx)}
               >
                 {Boolean(frame.plan) && (
                   <motion.span
@@ -88,12 +102,12 @@ export function HouseDetailGallery({ frames }: { frames: readonly Frame[] }) {
           {multiple && <div className="hd-gallery-arrows">{controls}</div>}
         </figcaption>
       </figure>
-      {multiple && <div className="hd-thumbs" role="group" aria-label="Выбрать кадр">
+      {multiple && <div className={editorial ? `hd-thumbs hd-thumbs--editorial${frames.length === 2 ? ' hd-thumbs--2' : ''}` : 'hd-thumbs'} role="group" aria-label="Выбрать кадр">
         {frames.map((f, i) => (
-          <button key={`${f.src}-${i}`} type="button" aria-label={`Кадр ${i + 1}. ${f.alt}`} aria-pressed={i === index} onClick={() => setIndex(i)}>
+          <button key={`${f.src}-${i}`} type="button" aria-label={`Кадр ${i + 1}. ${f.alt}`} aria-pressed={i === index} onClick={() => selectIndex(i)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f.src} alt="" loading="lazy" />
-            <span>{f.plan ? 'Планировка' : f.caption.split('·')[0].trim()}</span>
+            <span>{f.plan ? 'Планировка' : f.title ?? f.caption.split('·')[0].trim()}</span>
           </button>
         ))}
       </div>}
