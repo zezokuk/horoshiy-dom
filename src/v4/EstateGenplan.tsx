@@ -146,11 +146,13 @@ export function EstateGenplan({
   const activePlot = useMemo(() => PLOTS.find((p) => p.id === displayedPlotId) ?? null, [PLOTS, displayedPlotId])
   const activeHouse = activePlot ? resolvePlotHouse(activePlot) : null
   const activeFallbackHouse = activePlot?.fallbackHouseCode ? houseByCode.get(activePlot.fallbackHouseCode) ?? null : null
-  const activeMediaCode = activeHouse?.code ?? activeFallbackHouse?.code ?? ''
+  const activeTypeSlug = activePlot ? slugFromType(activeHouse?.title ?? activePlot.type) : undefined
   const activeFrame = activePlot
-    ? housePhotography(activeMediaCode, slugFromType(activeHouse?.title ?? activePlot.type))[0]
+    ? (housePhotography(activeHouse?.code ?? '', activeTypeSlug)[0] ??
+       (activeFallbackHouse ? housePhotography(activeFallbackHouse.code)[0] : undefined))
     : undefined
   const activePhoto = activeFrame?.src ?? activeHouse?.photoCard ?? activeHouse?.photo ?? activeFallbackHouse?.photo
+  const activeMediaCode = activeHouse?.code ?? ''
   const activeIsRender = activePlot
     ? /tip[-_]?12/i.test(activeMediaCode) || /тип\s*12/i.test(activeHouse?.title ?? activePlot.type)
     : false

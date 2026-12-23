@@ -10,7 +10,7 @@ import { projectCleanPhoto, resolveHouseFrames } from '@/v4/housePhotography'
 import { housePlanAsset, resolveHousePlan } from '@/v4/housePlans'
 import { projectToHouseHref } from '@/v4/houseRouting'
 import { MotionRoot } from '@/v3/motion/MotionRoot'
-import { HousePicker, type PickHouse } from '@/v3/home/HousePicker'
+import { HousePicker, type CardPhoto, type PickHouse } from '@/v3/home/HousePicker'
 import { StickyCta } from '@/v3/home/StickyCta'
 import { EstateGenplan } from '@/v4/EstateGenplan'
 import { ESTATE_GENPLANS } from '@/v4/estateGenplans'
@@ -73,17 +73,31 @@ export default async function V4Estate({ params }: Props) {
     const primaryIdx = pool.length > 1 ? (occ - 1) % pool.length : 0
     const primary = pool[primaryIdx]
     const hover = pool.length > 1 ? pool[(primaryIdx + 1) % pool.length] : frames.find((f) => f.src !== primary?.src)
+    const rotatedExterior = pool.length > 1
+      ? [...pool.slice(primaryIdx), ...pool.slice(0, primaryIdx)]
+      : pool
+    const housePlanInfo = resolveHousePlan(raw, proj)
+    const housePlanImg = housePlanInfo.plan3d ?? housePlanInfo.plan2d
+    const photos: CardPhoto[] = rotatedExterior.slice(0, 3).map((f) => ({ src: f.src, alt: f.alt }))
+    if (!photos.length && (h.photoCard ?? h.photo)) {
+      photos.push({ src: (h.photoCard ?? h.photo)!, alt: h.title })
+    }
+    if (housePlanImg && !photos.some((x) => x.src === housePlanImg)) {
+      photos.push({ src: housePlanImg, alt: `Планировка ${h.title}`, isPlan: true })
+    }
     const needDown = h.price ? Math.max(fam.minDown, Math.ceil(((h.price - fam.limit) / h.price) * 100)) : fam.minDown
     const monthlyPay = h.price ? Math.round(annuity(h.price * (1 - needDown / 100), fam.rate, fam.years)) : null
     return {
       code: h.code,
       title: h.title,
       area: h.area,
+      bedrooms: h.bedrooms ?? null,
       plot: h.plot,
       price: h.price,
       estate: h.estateName,
       photo: primary?.src ?? h.photoCard ?? h.photo,
       hoverPhoto: hover?.src && hover.src !== primary?.src ? hover.src : undefined,
+      photos,
       href: `/v4/dom/${h.code}`,
       caption: primary?.caption ?? 'Изображение проекта',
       monthlyPay,
@@ -98,6 +112,7 @@ export default async function V4Estate({ params }: Props) {
       code: h.code,
       title: h.title,
       area: h.area,
+      bedrooms: h.bedrooms ?? null,
       plot: h.plot,
       price: h.price,
       estate: h.estateName,
